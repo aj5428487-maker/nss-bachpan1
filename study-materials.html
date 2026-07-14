@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Materials - NSS Bachpan Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { background: #f5f7fb; overflow-x: hidden; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 260px; height: 100vh;
+            background: linear-gradient(180deg, #0d6efd 0%, #0a58ca 100%);
+            position: fixed; color: white;
+            display: flex; flex-direction: column;
+            box-shadow: 4px 0 15px rgba(13,110,253,.25);
+            overflow-y: auto; z-index: 100;
+        }
+        .sidebar-brand { padding: 24px 20px 16px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.15); }
+        .sidebar-brand .brand-icon { font-size: 36px; margin-bottom: 6px; }
+        .sidebar-brand h3 { font-size: 18px; font-weight: 700; margin: 0; }
+        .sidebar-brand small { opacity: .75; font-size: 11px; }
+        .sidebar nav { padding: 12px 0; flex: 1; }
+        .sidebar a {
+            display: flex; align-items: center; gap: 12px;
+            color: rgba(255,255,255,.85); text-decoration: none;
+            padding: 12px 22px; font-size: 14px; font-weight: 500;
+            transition: all .25s; border-left: 3px solid transparent;
+        }
+        .sidebar a i { font-size: 18px; width: 22px; text-align: center; }
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(255,255,255,.15); color: white;
+            border-left-color: white; padding-left: 28px;
+        }
+        .sidebar a.active { font-weight: 700; }
+        .sidebar-footer { padding: 16px 22px; border-top: 1px solid rgba(255,255,255,.15); font-size: 12px; opacity: .7; text-align: center; }
+
+        /* ── Main ── */
+        .main { margin-left: 260px; }
+        .topbar { background: white; padding: 15px 30px; box-shadow: 0 2px 10px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: space-between; }
+        .logout-btn { background: #e53935; color: white; border: none; padding: 9px 20px; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 600; transition: .3s; }
+        .logout-btn:hover { background: #c62828; transform: translateY(-2px); }
+
+        /* ── Section Cards ── */
+        .section-card { background: white; border-radius: 15px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,.07); margin-bottom: 24px; }
+        .section-card h5 { font-weight: 700; color: #212529; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+
+        /* ── Search Banner ── */
+        .search-banner {
+            background: linear-gradient(135deg, #0d6efd, #4a9eff);
+            border-radius: 16px; padding: 28px 30px; margin-bottom: 28px;
+        }
+        .search-banner h2 { color: white; font-weight: 700; margin-bottom: 12px; }
+        .search-banner p { color: rgba(255,255,255,.85); margin-bottom: 16px; font-size: 14px; }
+        .search-box {
+            width: 100%; max-width: 540px; padding: 13px 20px;
+            border: none; border-radius: 30px; outline: none;
+            font-size: 14px; box-shadow: 0 4px 12px rgba(0,0,0,.15);
+        }
+
+        /* ── Class filter chips ── */
+        .class-chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+        .class-chip {
+            background: white; border: 2px solid #dee2e6; border-radius: 30px;
+            padding: 8px 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+            transition: all .2s; color: #495057;
+        }
+        .class-chip:hover, .class-chip.active {
+            background: #0d6efd; border-color: #0d6efd; color: white;
+            box-shadow: 0 4px 12px rgba(13,110,253,.3);
+        }
+
+        /* ── Material Card ── */
+        .material-card {
+            background: white; border-radius: 14px; border: 2px solid #e9ecef;
+            padding: 18px; transition: all .25s; height: 100%;
+        }
+        .material-card:hover { border-color: #0d6efd; transform: translateY(-3px); box-shadow: 0 8px 24px rgba(13,110,253,.1); }
+        .file-icon { width: 48px; height: 48px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+        .file-icon.pdf    { background: #fee2e2; color: #dc3545; }
+        .file-icon.doc    { background: #dbeafe; color: #2563eb; }
+        .file-icon.img    { background: #dcfce7; color: #16a34a; }
+        .file-icon.video  { background: #fef3c7; color: #d97706; }
+        .file-icon.other  { background: #f3f4f6; color: #6b7280; }
+        .file-title { font-weight: 700; font-size: 14px; color: #212529; margin-bottom: 4px; }
+        .file-meta  { font-size: 11px; color: #6c757d; }
+        .file-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+
+        /* ── Upload area ── */
+        .upload-zone {
+            border: 2px dashed #dee2e6; border-radius: 14px; padding: 32px;
+            text-align: center; transition: all .25s; cursor: pointer; background: #f8f9fa;
+        }
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: #0d6efd; background: #f0f4ff;
+        }
+        .upload-zone i { font-size: 40px; color: #0d6efd; margin-bottom: 10px; }
+
+        /* ── Toast ── */
+        #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+        .toast-msg { background: white; border-radius: 12px; padding: 14px 20px; margin-bottom: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.15); display: flex; align-items: center; gap: 10px; animation: slideIn .3s ease; min-width: 280px; }
+        @keyframes slideIn { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
+        .toast-msg.success { border-left: 4px solid #28a745; }
+        .toast-msg.error   { border-left: 4px solid #dc3545; }
+
+        /* ── Delete confirm ── */
+        #deleteOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 10000; }
+        .delete-box { background: white; border-radius: 16px; padding: 32px 28px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.25); animation: popIn .25s ease; }
+        @keyframes popIn { from{transform:scale(.85);opacity:0} to{transform:scale(1);opacity:1} }
+
+        @keyframes shimmer { 0%{opacity:.4} 50%{opacity:1} 100%{opacity:.4} }
+        .loading { animation: shimmer 1.5s infinite; color: #6c757d; }
+    </style>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+
+<!-- ══ DELETE OVERLAY ══ -->
+<div id="deleteOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); align-items:center; justify-content:center; z-index:10000;">
+    <div class="delete-box">
+        <div style="width:64px;height:64px;background:#ffe8e8;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#dc3545;">
+            <i class="bi bi-trash3-fill"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Delete Material?</h5>
+        <p class="text-muted mb-4" id="deleteMatMsg">This cannot be undone.</p>
+        <div class="d-flex gap-3 justify-content-center">
+            <button class="btn btn-outline-secondary px-4" onclick="closeDeleteOverlay()">Cancel</button>
+            <button class="btn btn-danger px-4" id="confirmDeleteBtn">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ SIDEBAR ══ -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+            <img src="photos/bachpan.jpeg" alt="Bachpan Logo" style="height: 54px; width: 54px; object-fit: cover; border-radius: 50%; background: white; padding: 3px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+        </div>
+        <h3>Bachpan</h3>
+        <small>Education Portal</small>
+    </div>
+    <nav id="sidebarNav">
+        <a href="index.html"           data-page="index.html">          <i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="students.html"        data-page="students.html">        <i class="bi bi-people"></i> Students</a>
+        <a href="volunteers.html"      data-page="volunteers.html">      <i class="bi bi-person-badge"></i> Volunteers</a>
+        <a href="attendance.html"      data-page="attendance.html">      <i class="bi bi-calendar-check"></i> Attendance</a>
+        <a href="study-materials.html" data-page="study-materials.html"> <i class="bi bi-book"></i> Study Material</a>
+        <a href="tests.html"           data-page="tests.html">           <i class="bi bi-file-earmark-text"></i> Tests</a>
+        <a href="reports.html"         data-page="reports.html">         <i class="bi bi-bar-chart"></i> Reports</a>
+        <a href="gallery.html"         data-page="gallery.html">         <i class="bi bi-images"></i> Gallery</a>
+    </nav>
+    <div class="sidebar-footer">© 2026 NSS Bachpan</div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+    <div class="topbar d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <img src="photos/logo.png" alt="NSS Logo" style="height: 46px; width: 46px; object-fit: contain;">
+            <div>
+                <h4 class="mb-0 fw-bold">Study Materials</h4>
+                <small class="text-muted">Upload and manage learning resources for students</small>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                <i class="bi bi-cloud-upload me-1"></i>Upload Material
+            </button>
+            <button class="logout-btn" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4 mt-4 pb-5">
+
+        <!-- Search Banner -->
+        <div class="search-banner">
+            <h2><i class="bi bi-search me-2"></i>Find Study Materials</h2>
+            <p>Search by title, subject, or class grade</p>
+            <input type="text" id="searchInput" placeholder="e.g. Fractions, Grade 8 Science, NCERT..." class="search-box" oninput="filterMaterials()">
+        </div>
+
+        <!-- Stats Row -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="section-card text-center py-3 mb-0" style="border-left:5px solid #0d6efd;">
+                    <h2 class="fw-bold text-primary mb-1" id="totalMat">—</h2>
+                    <p class="text-muted mb-0">Total Files</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="section-card text-center py-3 mb-0" style="border-left:5px solid #198754;">
+                    <h2 class="fw-bold text-success mb-1" id="totalPdf">—</h2>
+                    <p class="text-muted mb-0">PDFs / Docs</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="section-card text-center py-3 mb-0" style="border-left:5px solid #fd7e14;">
+                    <h2 class="fw-bold text-warning mb-1" id="totalClasses">—</h2>
+                    <p class="text-muted mb-0">Classes Covered</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="section-card text-center py-3 mb-0" style="border-left:5px solid #6f42c1;">
+                    <h2 class="fw-bold text-purple mb-1" id="totalSubjects">—</h2>
+                    <p class="text-muted mb-0">Subjects</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Class Filter Chips -->
+        <h5 class="fw-bold mb-3">Filter by Class</h5>
+        <div class="class-chips" id="classChips">
+            <div class="class-chip active" data-class="all" onclick="selectClass(this, 'all')">All Classes</div>
+            <div class="class-chip" data-class="Grade 5"  onclick="selectClass(this,'Grade 5')">Grade 5</div>
+            <div class="class-chip" data-class="Grade 6"  onclick="selectClass(this,'Grade 6')">Grade 6</div>
+            <div class="class-chip" data-class="Grade 7"  onclick="selectClass(this,'Grade 7')">Grade 7</div>
+            <div class="class-chip" data-class="Grade 8"  onclick="selectClass(this,'Grade 8')">Grade 8</div>
+            <div class="class-chip" data-class="Grade 9"  onclick="selectClass(this,'Grade 9')">Grade 9</div>
+            <div class="class-chip" data-class="Grade 10" onclick="selectClass(this,'Grade 10')">Grade 10</div>
+            <div class="class-chip" data-class="Grade 11" onclick="selectClass(this,'Grade 11')">Grade 11</div>
+            <div class="class-chip" data-class="Grade 12" onclick="selectClass(this,'Grade 12')">Grade 12</div>
+        </div>
+
+        <!-- Materials Grid -->
+        <div class="section-card">
+            <h5><i class="bi bi-folder2-open text-primary me-2"></i>Uploaded Materials</h5>
+            <div class="row g-3" id="materialsGrid">
+                <div class="col-12 text-center py-5 text-muted">
+                    <div class="spinner-border text-primary mb-3"></div>
+                    <h5>Loading materials…</h5>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- ══ UPLOAD MODAL ══ -->
+<div class="modal fade" id="uploadModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-cloud-upload me-2"></i>Upload Study Material</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Title <span class="text-danger">*</span></label>
+                        <input type="text" id="matTitle" class="form-control" placeholder="e.g. Chapter 5 – Fractions Explained">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+                        <select class="form-select" id="matSubject">
+                            <option value="">Select subject…</option>
+                            <option>Mathematics</option>
+                            <option>Science</option>
+                            <option>English</option>
+                            <option>Social Science</option>
+                            <option>Hindi</option>
+                            <option>General Knowledge</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Class / Grade <span class="text-danger">*</span></label>
+                        <select class="form-select" id="matClass">
+                            <option value="">Select class…</option>
+                            <option>Grade 5</option><option>Grade 6</option>
+                            <option>Grade 7</option><option>Grade 8</option>
+                            <option>Grade 9</option><option>Grade 10</option>
+                            <option>Grade 11</option><option>Grade 12</option>
+                            <option>All Classes</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Material Type</label>
+                        <select class="form-select" id="matType">
+                            <option value="pdf">📄 PDF / Document</option>
+                            <option value="notes">📝 Notes</option>
+                            <option value="worksheet">📋 Worksheet</option>
+                            <option value="video">🎬 Video Link</option>
+                            <option value="image">🖼 Image</option>
+                            <option value="other">📦 Other</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Description / Notes</label>
+                        <textarea class="form-control" id="matDesc" rows="2" placeholder="Brief description of this material…"></textarea>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">File URL or Drive Link <span class="text-danger">*</span></label>
+                        <input type="url" id="matUrl" class="form-control" placeholder="https://drive.google.com/… or any link">
+                        <div class="form-text">Paste a Google Drive, OneDrive, or direct file link.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Uploaded By</label>
+                        <input type="text" id="matUploader" class="form-control" placeholder="Volunteer name">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" onclick="uploadMaterial()">
+                    <i class="bi bi-cloud-upload me-1"></i>Save Material
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:') ? 'http://127.0.0.1:5000' : window.location.origin;
+let allMaterials = [];
+let activeClass  = 'all';
+
+// ── Auth + Sidebar ────────────────────────────────────────
+if (localStorage.getItem('loggedIn') !== 'true') window.location.href = 'login.html';
+(function() {
+    const page = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sidebarNav a').forEach(a => {
+        if (a.getAttribute('data-page') === page) a.classList.add('active');
+    });
+})();
+function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+
+// ── Toast ────────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+    const icon = type === 'success'
+        ? '<i class="bi bi-check-circle-fill text-success fs-5"></i>'
+        : '<i class="bi bi-x-circle-fill text-danger fs-5"></i>';
+    const el = document.createElement('div');
+    el.className = `toast-msg ${type}`;
+    el.innerHTML = `${icon}<span>${msg}</span>`;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+}
+
+// ── Load materials ────────────────────────────────────────
+function loadMaterials() {
+    fetch(`${API}/api/materials`)
+        .then(r => r.json())
+        .then(data => {
+            allMaterials = data;
+            renderMaterials(data);
+            updateStats(data);
+        })
+        .catch(() => {
+            document.getElementById('materialsGrid').innerHTML =
+                `<div class="col-12 text-center py-5 text-danger">
+                    <i class="bi bi-exclamation-triangle-fill fs-1 mb-2 d-block"></i>
+                    <h5>Cannot connect to server. Is server.py running?</h5>
+                </div>`;
+        });
+}
+
+function updateStats(mats) {
+    document.getElementById('totalMat').textContent      = mats.length;
+    document.getElementById('totalPdf').textContent      = mats.filter(m => ['pdf','notes','worksheet'].includes(m.type)).length;
+    document.getElementById('totalClasses').textContent  = [...new Set(mats.map(m => m.classGrade).filter(Boolean))].length;
+    document.getElementById('totalSubjects').textContent = [...new Set(mats.map(m => m.subject).filter(Boolean))].length;
+}
+
+function getFileIcon(type) {
+    const map = { pdf:'pdf bi-file-earmark-pdf', doc:'doc bi-file-earmark-word', notes:'doc bi-journal-text', worksheet:'doc bi-file-earmark-ruled', video:'video bi-play-circle-fill', image:'img bi-image', other:'other bi-archive' };
+    return map[type] || 'other bi-archive';
+}
+
+function renderMaterials(mats) {
+    const grid = document.getElementById('materialsGrid');
+    if (!mats.length) {
+        grid.innerHTML = `<div class="col-12 text-center py-5 text-muted">
+            <i class="bi bi-folder2-open fs-1 d-block mb-3"></i>
+            <h5>No materials uploaded yet.</h5>
+            <p class="text-muted">Click "Upload Material" to add the first resource.</p>
+        </div>`;
+        return;
+    }
+    grid.innerHTML = '';
+    mats.forEach(m => {
+        const [iconClass, iconName] = getFileIcon(m.type).split(' ');
+        const dateStr = m.uploadedAt
+            ? new Date(m.uploadedAt._seconds*1000).toLocaleDateString('en-IN')
+            : m.uploadedAt || 'N/A';
+
+        const col = document.createElement('div');
+        col.className = 'col-sm-6 col-md-4 col-lg-3';
+        col.innerHTML = `
+            <div class="material-card d-flex flex-column">
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="file-icon ${iconClass}">
+                        <i class="bi ${iconName}"></i>
+                    </div>
+                    <div style="overflow:hidden;">
+                        <div class="file-title text-truncate" title="${m.title}">${m.title}</div>
+                        <div class="file-meta">${m.subject || '—'} · ${m.classGrade || 'All'}</div>
+                    </div>
+                </div>
+                ${m.description ? `<p class="text-muted" style="font-size:12px; flex-grow:1;">${m.description}</p>` : '<div style="flex-grow:1;"></div>'}
+                <div class="d-flex align-items-center justify-content-between mt-3 pt-2 border-top">
+                    <div>
+                        <small class="text-muted"><i class="bi bi-person me-1"></i>${m.uploadedBy || 'N/A'}</small><br>
+                        <small class="text-muted"><i class="bi bi-calendar me-1"></i>${dateStr}</small>
+                    </div>
+                    <div class="d-flex gap-1">
+                        ${m.fileUrl ? `<a href="${m.fileUrl}" target="_blank" class="btn btn-sm btn-outline-primary" title="Open"><i class="bi bi-box-arrow-up-right"></i></a>` : ''}
+                        <button class="btn btn-sm btn-outline-danger" onclick="openDeleteOverlay('${m.id}','${m.title.replace(/'/g,"\\'")}')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>`;
+        grid.appendChild(col);
+    });
+}
+
+// ── Filters ───────────────────────────────────────────────
+function selectClass(el, cls) {
+    document.querySelectorAll('.class-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    activeClass = cls;
+    filterMaterials();
+}
+
+function filterMaterials() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    let filtered = allMaterials.filter(m =>
+        (activeClass === 'all' || m.classGrade === activeClass || m.classGrade === 'All Classes') &&
+        (!q || m.title.toLowerCase().includes(q) ||
+               (m.subject||'').toLowerCase().includes(q) ||
+               (m.description||'').toLowerCase().includes(q))
+    );
+    renderMaterials(filtered);
+}
+
+// ── Upload material ───────────────────────────────────────
+function uploadMaterial() {
+    const title     = document.getElementById('matTitle').value.trim();
+    const subject   = document.getElementById('matSubject').value;
+    const classGrade= document.getElementById('matClass').value;
+    const type      = document.getElementById('matType').value;
+    const desc      = document.getElementById('matDesc').value.trim();
+    const url       = document.getElementById('matUrl').value.trim();
+    const uploader  = document.getElementById('matUploader').value.trim();
+
+    if (!title || !subject || !classGrade || !url) {
+        showToast('Please fill in Title, Subject, Class, and File URL.', 'error'); return;
+    }
+
+    fetch(`${API}/api/materials`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, subject, classGrade, type, description: desc, fileUrl: url, uploadedBy: uploader }),
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.status === 'success') {
+            bootstrap.Modal.getInstance(document.getElementById('uploadModal')).hide();
+            ['matTitle','matSubject','matClass','matDesc','matUrl','matUploader'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') el.value = '';
+                else el.selectedIndex = 0;
+            });
+            showToast(`✅ "${title}" uploaded!`);
+            loadMaterials();
+        } else {
+            showToast('Error: ' + (res.message || 'Unknown'), 'error');
+        }
+    })
+    .catch(() => showToast('Server error. Is server.py running?', 'error'));
+}
+
+// ── Delete material ───────────────────────────────────────
+let _delMatId = null;
+function openDeleteOverlay(id, title) {
+    _delMatId = id;
+    document.getElementById('deleteMatMsg').textContent = `Delete "${title}"? This cannot be undone.`;
+    document.getElementById('deleteOverlay').style.display = 'flex';
+    document.getElementById('confirmDeleteBtn').onclick = () => deleteMaterial(id, title);
+}
+function closeDeleteOverlay() {
+    document.getElementById('deleteOverlay').style.display = 'none';
+}
+function deleteMaterial(id, title) {
+    fetch(`${API}/api/materials/${id}`, { method: 'DELETE' })
+        .then(r => r.json())
+        .then(res => {
+            closeDeleteOverlay();
+            if (res.status === 'success') {
+                showToast(`🗑️ "${title}" deleted.`);
+                loadMaterials();
+            } else {
+                showToast('Delete failed.', 'error');
+            }
+        })
+        .catch(() => { closeDeleteOverlay(); showToast('Server error.', 'error'); });
+}
+
+// ── Boot ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', loadMaterials);
+</script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - NSS Bachpan Portal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body { background: #f5f7fb; overflow-x: hidden; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 260px; height: 100vh;
+            background: linear-gradient(180deg, #0d6efd 0%, #0a58ca 100%);
+            position: fixed; color: white;
+            display: flex; flex-direction: column;
+            box-shadow: 4px 0 15px rgba(13,110,253,.25);
+            overflow-y: auto; z-index: 100;
+        }
+        .sidebar-brand {
+            padding: 24px 20px 16px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,.15);
+        }
+        .sidebar-brand .brand-icon { font-size: 36px; margin-bottom: 6px; }
+        .sidebar-brand h3 { font-size: 18px; font-weight: 700; margin: 0; }
+        .sidebar-brand small { opacity: .75; font-size: 11px; }
+        .sidebar nav { padding: 12px 0; flex: 1; }
+        .sidebar a {
+            display: flex; align-items: center; gap: 12px;
+            color: rgba(255,255,255,.85); text-decoration: none;
+            padding: 12px 22px; font-size: 14px; font-weight: 500;
+            transition: all .25s; border-left: 3px solid transparent;
+        }
+        .sidebar a i { font-size: 18px; width: 22px; text-align: center; }
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(255,255,255,.15);
+            color: white;
+            border-left-color: white;
+            padding-left: 28px;
+        }
+        .sidebar a.active { font-weight: 700; }
+        .sidebar-footer {
+            padding: 16px 22px;
+            border-top: 1px solid rgba(255,255,255,.15);
+            font-size: 12px; opacity: .7; text-align: center;
+        }
+
+        /* ── Main ── */
+        .main { margin-left: 260px; }
+        .topbar {
+            background: white; padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.08);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .user-chip {
+            display: flex; align-items: center; gap: 8px;
+            background: #f0f4ff; border-radius: 30px; padding: 6px 14px;
+            font-size: 13px; font-weight: 600; color: #0d6efd;
+        }
+
+        /* ── Stat Cards ── */
+        .stat-card {
+            border-radius: 16px; padding: 24px; color: white;
+            box-shadow: 0 6px 20px rgba(0,0,0,.12);
+            position: relative; overflow: hidden;
+        }
+        .stat-card::after {
+            content: ''; position: absolute;
+            top: -20px; right: -20px;
+            width: 90px; height: 90px;
+            background: rgba(255,255,255,.12);
+            border-radius: 50%;
+        }
+        .stat-card h2 {
+            font-size: 38px; font-weight: 800; margin: 0;
+            transition: all .5s;
+        }
+        .stat-card p { margin: 6px 0 0; opacity: .9; font-size: 14px; font-weight: 500; }
+        .stat-card .stat-icon {
+            font-size: 28px; opacity: .4;
+            position: absolute; right: 20px; top: 20px;
+        }
+        .blue   { background: linear-gradient(135deg, #0d6efd, #4a9eff); }
+        .green  { background: linear-gradient(135deg, #198754, #28c76f); }
+        .orange { background: linear-gradient(135deg, #fd7e14, #ffb347); }
+        .red    { background: linear-gradient(135deg, #dc3545, #ff6b6b); }
+
+        /* ── Quick Actions ── */
+        .quick-btn {
+            height: 110px; border-radius: 15px;
+            border: 2px solid #e9ecef;
+            transition: all .3s; background: white;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 8px;
+            font-weight: 600; font-size: 14px; color: #495057;
+            text-decoration: none; cursor: pointer;
+        }
+        .quick-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,.1);
+            border-color: #0d6efd; color: #0d6efd;
+        }
+        .quick-btn i { font-size: 28px; }
+
+        /* ── Section cards ── */
+        .section-card {
+            background: white; border-radius: 15px;
+            padding: 20px; box-shadow: 0 4px 15px rgba(0,0,0,.06);
+        }
+        .section-card h5 {
+            font-weight: 700; color: #212529; margin-bottom: 16px;
+            padding-bottom: 10px; border-bottom: 2px solid #f0f0f0;
+        }
+
+        /* ── Table ── */
+        table td, table th { vertical-align: middle; font-size: 13px; }
+
+        /* ── Footer ── */
+        .footer { text-align: center; color: #adb5bd; margin: 30px 0 20px; font-size: 13px; }
+
+        /* ── Logout btn ── */
+        .logout-btn {
+            background: #e53935; color: white; border: none;
+            padding: 9px 20px; border-radius: 25px; cursor: pointer;
+            font-size: 14px; font-weight: 600; transition: .3s;
+        }
+        .logout-btn:hover { background: #c62828; transform: translateY(-2px); }
+
+        /* Skeleton loader */
+        @keyframes shimmer { 0%{opacity:.4} 50%{opacity:1} 100%{opacity:.4} }
+        .stat-loading { animation: shimmer 1.5s infinite; }
+    </style>
+</head>
+
+<body>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+            <img src="photos/bachpan.jpeg" alt="Bachpan Logo" style="height: 54px; width: 54px; object-fit: cover; border-radius: 50%; background: white; padding: 3px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+        </div>
+        <h3>Bachpan</h3>
+        <small>Education Portal</small>
+    </div>
+    <nav id="sidebarNav">
+        <a href="index.html"          data-page="index.html">        <i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="students.html"       data-page="students.html">      <i class="bi bi-people"></i> Students</a>
+        <a href="volunteers.html"     data-page="volunteers.html">    <i class="bi bi-person-badge"></i> Volunteers</a>
+        <a href="attendance.html"     data-page="attendance.html">    <i class="bi bi-calendar-check"></i> Attendance</a>
+        <a href="study-materials.html" data-page="study-materials.html"><i class="bi bi-book"></i> Study Material</a>
+        <a href="tests.html"          data-page="tests.html">         <i class="bi bi-file-earmark-text"></i> Tests</a>
+        <a href="reports.html"        data-page="reports.html">       <i class="bi bi-bar-chart"></i> Reports</a>
+        <a href="gallery.html"        data-page="gallery.html">       <i class="bi bi-images"></i> Gallery</a>
+    </nav>
+    <div class="sidebar-footer">© 2026 NSS Bachpan</div>
+</div>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <img src="photos/logo.png" alt="NSS Logo" style="height: 46px; width: 46px; object-fit: contain;">
+            <div>
+                <h4 class="mb-0 fw-bold">Dashboard</h4>
+                <small class="text-muted">Welcome to NSS Bachpan Portal</small>
+            </div>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <div class="user-chip">
+                <i class="bi bi-person-circle"></i>
+                <span id="userNameDisplay">Admin</span>
+            </div>
+            <a href="students.html" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-circle"></i> Add Student
+            </a>
+            <button class="logout-btn" onclick="logout()">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <div class="container-fluid mt-4 px-4">
+
+        <!-- ── Stat Cards ── -->
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="stat-card blue">
+                    <i class="bi bi-people-fill stat-icon"></i>
+                    <h2 id="statStudents" class="stat-loading">—</h2>
+                    <p>Total Students</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card green">
+                    <i class="bi bi-person-badge-fill stat-icon"></i>
+                    <h2 id="statVolunteers" class="stat-loading">—</h2>
+                    <p>Volunteers</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card orange">
+                    <i class="bi bi-calendar2-check-fill stat-icon"></i>
+                    <h2 id="statPresent" class="stat-loading">—</h2>
+                    <p>Classes Today</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card red">
+                    <i class="bi bi-journal-text stat-icon"></i>
+                    <h2 id="statAttendance" class="stat-loading">—</h2>
+                    <p>Total Records</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Quick Actions ── -->
+        <div class="row mt-4 g-3">
+            <div class="col-md-3">
+                <a href="students.html" class="quick-btn w-100">
+                    <i class="bi bi-person-plus text-primary"></i>
+                    Add Student
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="attendance.html" class="quick-btn w-100">
+                    <i class="bi bi-calendar-check text-success"></i>
+                    Mark Attendance
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="study-materials.html" class="quick-btn w-100">
+                    <i class="bi bi-upload text-warning"></i>
+                    Upload Material
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="tests.html" class="quick-btn w-100">
+                    <i class="bi bi-pencil-square text-danger"></i>
+                    Create Test
+                </a>
+            </div>
+        </div>
+
+        <!-- ── Chart + Topics ── -->
+        <div class="row mt-4 g-4">
+            <div class="col-lg-8">
+                <div class="section-card">
+                    <h5><i class="bi bi-graph-up-arrow text-primary me-2"></i>Weekly Attendance (Last 7 Days)</h5>
+                    <canvas id="attendanceChart" height="120"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="section-card h-100">
+                    <h5><i class="bi bi-journal-text text-success me-2"></i>Recent Topics Covered</h5>
+                    <ul class="list-group list-group-flush" id="topicsList">
+                        <li class="list-group-item text-muted text-center py-4">
+                            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading...
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Recent Attendance Table ── -->
+        <div class="row mt-4 g-4">
+            <div class="col-lg-7">
+                <div class="section-card">
+                    <h5><i class="bi bi-clock-history text-primary me-2"></i>Recent Attendance Records</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Class</th>
+                                    <th>Volunteer</th>
+                                    <th>Topic</th>
+                                    <th>Date</th>
+                                    <th>Mode</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentAttendanceBody">
+                                <tr>
+                                    <td colspan="6" class="text-center py-4 text-muted">
+                                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="section-card h-100">
+                    <h5><i class="bi bi-calendar-event text-danger me-2"></i>Upcoming Activities</h5>
+                    <table class="table">
+                        <tr><td>📚 Math Test</td><td><span class="badge bg-light text-dark border">12 July</span></td></tr>
+                        <tr><td>🎨 Drawing Competition</td><td><span class="badge bg-light text-dark border">18 July</span></td></tr>
+                        <tr><td>📖 New Worksheets</td><td><span class="badge bg-light text-dark border">20 July</span></td></tr>
+                        <tr><td>🎉 Independence Day Event</td><td><span class="badge bg-light text-dark border">15 Aug</span></td></tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">© 2026 NSS Bachpan Project | Developed for Student Education Portal</div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+// ── Auth check ─────────────────────────────────────────────
+if (localStorage.getItem("loggedIn") !== "true") {
+    window.location.href = "login.html";
+}
+
+// ── Show username ───────────────────────────────────────────
+document.getElementById('userNameDisplay').textContent =
+    localStorage.getItem("userName") || "Admin";
+
+// ── Sidebar active link ─────────────────────────────────────
+(function highlightSidebar() {
+    const page = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sidebarNav a').forEach(a => {
+        if (a.getAttribute('data-page') === page) a.classList.add('active');
+    });
+})();
+
+// ── Logout ──────────────────────────────────────────────────
+function logout() {
+    localStorage.removeItem("loggedIn");
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("userName");
+    window.location.href = "login.html";
+}
+
+const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:') ? 'http://127.0.0.1:5000' : window.location.origin;
+
+// ── Animate counter ─────────────────────────────────────────
+function animateCount(el, target) {
+    el.classList.remove('stat-loading');
+    let current = 0;
+    const step  = Math.ceil(target / 40) || 1;
+    const timer = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = current;
+        if (current >= target) clearInterval(timer);
+    }, 30);
+}
+
+// ── Load stats ──────────────────────────────────────────────
+function loadStats() {
+    fetch(`${API}/api/stats`)
+        .then(r => r.json())
+        .then(data => {
+            animateCount(document.getElementById('statStudents'),   data.students   || 0);
+            animateCount(document.getElementById('statVolunteers'), data.volunteers || 0);
+            animateCount(document.getElementById('statPresent'),    data.presentToday || 0);
+        })
+        .catch(() => {
+            ['statStudents','statVolunteers','statPresent'].forEach(id => {
+                const el = document.getElementById(id);
+                el.textContent = '—';
+                el.classList.remove('stat-loading');
+            });
+        });
+
+    // Total attendance count separately
+    fetch(`${API}/api/attendance`)
+        .then(r => r.json())
+        .then(records => {
+            animateCount(document.getElementById('statAttendance'), records.length || 0);
+        })
+        .catch(() => {
+            const el = document.getElementById('statAttendance');
+            el.textContent = '—'; el.classList.remove('stat-loading');
+        });
+}
+
+// ── Load recent attendance records (table) ─────────────────
+function loadRecentAttendance() {
+    fetch(`${API}/api/attendance?limit=6`)
+        .then(r => r.json())
+        .then(records => {
+            const tbody = document.getElementById('recentAttendanceBody');
+            if (!records.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center py-4 text-muted">
+                    <i class="bi bi-inbox fs-3 d-block mb-2"></i>No attendance records yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = '';
+            records.forEach(r => {
+                const modeClass = r.teachMode === 'Online' ? 'bg-info text-dark' : 'bg-success text-white';
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="fw-semibold">${r.studentName}</td>
+                        <td>${r.studentId ? '–' : '–'}</td>
+                        <td>${r.volunteerName}</td>
+                        <td class="text-truncate" style="max-width:120px;" title="${r.topicCovered}">${r.topicCovered}</td>
+                        <td>${r.classDate}</td>
+                        <td><span class="badge ${modeClass}">${r.teachMode}</span></td>
+                    </tr>`;
+            });
+
+            // Also populate Topics panel from the same data
+            const topicsList = document.getElementById('topicsList');
+            topicsList.innerHTML = '';
+            const topics = [...new Map(records.map(r => [r.topicCovered, r])).values()].slice(0, 5);
+            topics.forEach(r => {
+                topicsList.innerHTML += `
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span><i class="bi bi-bookmark-check-fill text-success me-2"></i>${r.topicCovered}</span>
+                        <small class="text-muted">${r.classDate}</small>
+                    </li>`;
+            });
+            if (!topics.length) {
+                topicsList.innerHTML = '<li class="list-group-item text-muted text-center">No topics yet.</li>';
+            }
+        })
+        .catch(() => {
+            document.getElementById('recentAttendanceBody').innerHTML =
+                `<tr><td colspan="6" class="text-center text-danger py-3">
+                    <i class="bi bi-exclamation-triangle me-2"></i>Server offline — run server.py</td></tr>`;
+            document.getElementById('topicsList').innerHTML =
+                `<li class="list-group-item text-danger">Server offline</li>`;
+        });
+}
+
+// ── Weekly Chart (from attendance data) ───────────────────
+function buildChart(records) {
+    // Get last 7 days labels
+    const days = [];
+    const counts = {};
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const label = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric' });
+        const key   = d.toISOString().split('T')[0];
+        days.push(label);
+        counts[key] = 0;
+    }
+    records.forEach(r => {
+        if (counts.hasOwnProperty(r.classDate)) counts[r.classDate]++;
+    });
+
+    const ctx = document.getElementById('attendanceChart');
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: days,
+            datasets: [{
+                label: 'Classes Conducted',
+                data: Object.values(counts),
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13,110,253,.08)',
+                borderWidth: 3,
+                tension: .4,
+                fill: true,
+                pointBackgroundColor: '#0d6efd',
+                pointRadius: 5,
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: true } },
+            scales: {
+                y: { beginAtZero: true, ticks: { stepSize: 1 } }
+            }
+        }
+    });
+}
+
+// ── Boot ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    loadStats();
+    fetch(`${API}/api/attendance?limit=50`)
+        .then(r => r.json())
+        .then(records => {
+            loadRecentAttendance();
+            buildChart(records);
+        })
+        .catch(() => {
+            loadRecentAttendance();
+            buildChart([]);
+        });
+});
+</script>
+</body>
+</html>

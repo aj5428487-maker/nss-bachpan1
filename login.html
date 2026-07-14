@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>NSS Bachpan Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+
+height:100vh;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+background:linear-gradient(135deg,#0052D4,#4364F7,#6FB1FC);
+
+}
+
+.login-container{
+
+width:430px;
+
+background:white;
+
+padding:40px;
+
+border-radius:20px;
+
+box-shadow:0 15px 40px rgba(0,0,0,.25);
+
+text-align:center;
+
+}
+
+.logo{
+
+font-size:34px;
+
+margin-bottom:8px;
+
+}
+
+h2{
+
+color:#004AAD;
+
+margin-bottom:5px;
+
+}
+
+.subtitle{
+
+color:#666;
+
+margin-bottom:25px;
+
+}
+
+.tabs{
+
+display:flex;
+
+margin-bottom:25px;
+
+border-radius:10px;
+
+overflow:hidden;
+
+border:1px solid #ddd;
+
+}
+
+.tab{
+
+flex:1;
+
+padding:12px;
+
+cursor:pointer;
+
+background:#f2f2f2;
+
+font-weight:600;
+
+transition:.3s;
+
+}
+
+.tab.active{
+
+background:#004AAD;
+
+color:white;
+
+}
+
+.form{
+
+display:block;
+
+}
+
+.form input{
+
+width:100%;
+
+padding:14px;
+
+margin:12px 0;
+
+border:1px solid #ddd;
+
+border-radius:10px;
+
+font-size:15px;
+
+outline:none;
+
+}
+
+.form input:focus{
+
+border-color:#004AAD;
+
+}
+
+button{
+
+width:100%;
+
+padding:14px;
+
+background:#004AAD;
+
+border:none;
+
+border-radius:10px;
+
+color:white;
+
+font-size:16px;
+
+cursor:pointer;
+
+margin-top:10px;
+
+transition:.3s;
+
+}
+
+button:hover{
+
+background:#003080;
+
+}
+
+.demo{
+
+margin-top:25px;
+
+font-size:13px;
+
+background:#F4F8FF;
+
+padding:15px;
+
+border-radius:10px;
+
+text-align:left;
+
+}
+
+.demo b{
+
+color:#004AAD;
+
+}
+
+#adminForm{
+
+display:none;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="login-container">
+
+<div class="logo">🎓</div>
+
+<h2>NSS Bachpan Project</h2>
+
+<p class="subtitle">Volunteer & Admin Login Portal</p>
+
+<div class="tabs">
+
+<div class="tab active" id="volTab" onclick="showVolunteer()">
+Volunteer
+</div>
+
+<div class="tab" id="adminTab" onclick="showAdmin()">
+Admin
+</div>
+
+</div>
+
+<!-- Volunteer -->
+
+<div id="volunteerForm" class="form">
+
+<input
+type="email"
+id="volEmail"
+placeholder="Volunteer Email">
+
+<input
+type="password"
+id="volPass"
+placeholder="Password">
+
+<button onclick="volunteerLogin()">
+Login as Volunteer
+</button>
+
+</div>
+
+<!-- Admin -->
+
+<div id="adminForm" class="form">
+
+<input
+type="text"
+id="adminUser"
+placeholder="Admin Username">
+
+<input
+type="password"
+id="adminPass"
+placeholder="Password">
+
+<button onclick="adminLogin()">
+Login as Admin
+</button>
+
+</div>
+
+<div class="demo">
+
+<b>Demo Volunteer</b><br>
+
+Email :
+volunteer@nss.com
+
+<br>
+
+Password :
+volunteer@123
+
+<br><br>
+
+<b>Demo Admin</b><br>
+
+Username :
+admin
+
+<br>
+
+Password :
+admin@123
+
+</div>
+
+</div>
+
+<script>
+
+function showVolunteer(){
+
+document.getElementById("volunteerForm").style.display="block";
+document.getElementById("adminForm").style.display="none";
+
+document.getElementById("volTab").classList.add("active");
+document.getElementById("adminTab").classList.remove("active");
+
+}
+
+function showAdmin(){
+
+document.getElementById("volunteerForm").style.display="none";
+document.getElementById("adminForm").style.display="block";
+
+document.getElementById("adminTab").classList.add("active");
+document.getElementById("volTab").classList.remove("active");
+
+}
+
+function volunteerLogin(){
+
+    let email = document.getElementById("volEmail").value.trim();
+    let pass  = document.getElementById("volPass").value.trim();
+
+    if(email === "volunteer@nss.com" && pass === "volunteer@123"){
+        localStorage.setItem("loggedIn", "true");
+        localStorage.setItem("userRole", "volunteer");
+        localStorage.setItem("userName", "Volunteer");
+        window.location.href = "index.html";
+    } else {
+        alert("Invalid Volunteer Email or Password!");
+    }
+}
+
+function adminLogin(){
+
+    let user = document.getElementById("adminUser").value.trim();
+    let pass = document.getElementById("adminPass").value.trim();
+
+    if(user === "admin" && pass === "admin@123"){
+        localStorage.setItem("loggedIn", "true");
+        localStorage.setItem("userRole", "admin");
+        localStorage.setItem("userName", "Admin");
+        window.location.href = "index.html";
+    } else {
+        alert("Invalid Admin Username or Password!");
+    }
+}
+
+</script>
+
+</body>
+</html>

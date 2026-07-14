@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Attendance - NSS Bachpan</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        body { background: #f5f7fb; overflow-x: hidden; }
+
+        /* ── Sidebar (shared) ── */
+        .sidebar {
+            width: 260px; height: 100vh;
+            background: linear-gradient(180deg, #0d6efd 0%, #0a58ca 100%);
+            position: fixed; color: white;
+            display: flex; flex-direction: column;
+            box-shadow: 4px 0 15px rgba(13,110,253,.25);
+            overflow-y: auto; z-index: 100;
+        }
+        .sidebar-brand {
+            padding: 24px 20px 16px; text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,.15);
+        }
+        .sidebar-brand .brand-icon { font-size: 36px; margin-bottom: 6px; }
+        .sidebar-brand h3 { font-size: 18px; font-weight: 700; margin: 0; }
+        .sidebar-brand small { opacity: .75; font-size: 11px; }
+        .sidebar nav { padding: 12px 0; flex: 1; }
+        .sidebar a {
+            display: flex; align-items: center; gap: 12px;
+            color: rgba(255,255,255,.85); text-decoration: none;
+            padding: 12px 22px; font-size: 14px; font-weight: 500;
+            transition: all .25s; border-left: 3px solid transparent;
+        }
+        .sidebar a i { font-size: 18px; width: 22px; text-align: center; }
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(255,255,255,.15); color: white;
+            border-left-color: white; padding-left: 28px;
+        }
+        .sidebar a.active { font-weight: 700; }
+        .sidebar-footer {
+            padding: 16px 22px;
+            border-top: 1px solid rgba(255,255,255,.15);
+            font-size: 12px; opacity: .7; text-align: center;
+        }
+
+        .main { margin-left: 260px; }
+        .topbar {
+            background: white; padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,.08);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        /* ── Form card ── */
+        .section-card {
+            background: white; border-radius: 16px;
+            padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,.07);
+            margin-bottom: 28px;
+        }
+        .form-section-title {
+            border-left: 4px solid #0d6efd;
+            padding: 4px 0 4px 12px; margin-bottom: 20px;
+            color: #0d6efd; font-weight: 700; font-size: 15px;
+        }
+        .form-label { font-weight: 600; font-size: 13px; color: #495057; }
+        .form-control, .form-select {
+            border-radius: 10px; border: 1.5px solid #dee2e6;
+            font-size: 14px; transition: border-color .2s;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 3px rgba(13,110,253,.1);
+        }
+
+        /* ── Logout ── */
+        .logout-btn {
+            background: #e53935; color: white; border: none;
+            padding: 9px 20px; border-radius: 25px; cursor: pointer;
+            font-size: 14px; font-weight: 600; transition: .3s;
+        }
+        .logout-btn:hover { background: #c62828; transform: translateY(-2px); }
+
+        /* ── Toast ── */
+        #toastContainer {
+            position: fixed; top: 20px; right: 20px; z-index: 9999;
+        }
+        .toast-msg {
+            background: white; border-radius: 12px; padding: 14px 20px;
+            margin-bottom: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.15);
+            display: flex; align-items: center; gap: 10px;
+            animation: slideIn .3s ease; min-width: 300px;
+        }
+        @keyframes slideIn { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
+        .toast-msg.success { border-left: 4px solid #28a745; }
+        .toast-msg.error   { border-left: 4px solid #dc3545; }
+
+        /* ── Success overlay ── */
+        #successOverlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,.5);
+            display: none; align-items: center; justify-content: center; z-index: 10000;
+        }
+        .success-box {
+            background: white; border-radius: 20px; padding: 40px;
+            text-align: center; max-width: 420px; width: 90%;
+            animation: popIn .3s ease;
+        }
+        @keyframes popIn { from{transform:scale(.8);opacity:0} to{transform:scale(1);opacity:1} }
+        .success-icon { font-size: 56px; color: #28a745; }
+
+        /* ── Records panel ── */
+        #recordsPanel { display: none; }
+        .record-chip {
+            background: #f8f9ff; border: 1.5px solid #e0e7ff;
+            border-radius: 12px; padding: 14px 18px; margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ══════════════ TOAST ══════════════ -->
+<div id="toastContainer"></div>
+
+<!-- ══════════════ SUCCESS OVERLAY ══════════════ -->
+<div id="successOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); align-items:center; justify-content:center; z-index:10000;">
+    <div class="success-box">
+        <div class="success-icon"><i class="bi bi-check-circle-fill"></i></div>
+        <h4 class="fw-bold mt-3">Attendance Saved!</h4>
+        <p class="text-muted" id="successMsg">Record has been saved to the database.</p>
+        <p class="text-muted small"><i class="bi bi-arrow-repeat me-1"></i>Student profile has been automatically updated.</p>
+        <div class="d-flex gap-3 justify-content-center mt-4">
+            <button class="btn btn-outline-secondary" onclick="closeSuccess()">Submit Another</button>
+            <a href="index.html" class="btn btn-primary">Go to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════ SIDEBAR ══════════════ -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+            <img src="photos/bachpan.jpeg" alt="Bachpan Logo" style="height: 54px; width: 54px; object-fit: cover; border-radius: 50%; background: white; padding: 3px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+        </div>
+        <h3>Bachpan</h3>
+        <small>Education Portal</small>
+    </div>
+    <nav id="sidebarNav">
+        <a href="index.html"           data-page="index.html">         <i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="students.html"        data-page="students.html">       <i class="bi bi-people"></i> Students</a>
+        <a href="volunteers.html"      data-page="volunteers.html">     <i class="bi bi-person-badge"></i> Volunteers</a>
+        <a href="attendance.html"      data-page="attendance.html">     <i class="bi bi-calendar-check"></i> Attendance</a>
+        <a href="study-materials.html" data-page="study-materials.html"><i class="bi bi-book"></i> Study Material</a>
+        <a href="tests.html"           data-page="tests.html">          <i class="bi bi-file-earmark-text"></i> Tests</a>
+        <a href="reports.html"         data-page="reports.html">        <i class="bi bi-bar-chart"></i> Reports</a>
+        <a href="gallery.html"         data-page="gallery.html">        <i class="bi bi-images"></i> Gallery</a>
+    </nav>
+    <div class="sidebar-footer">© 2026 NSS Bachpan</div>
+</div>
+
+<!-- ══════════════ MAIN ══════════════ -->
+<div class="main">
+    <div class="topbar d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <img src="photos/logo.png" alt="NSS Logo" style="height: 46px; width: 46px; object-fit: contain;">
+            <div>
+                <h4 class="mb-0 fw-bold">Volunteer Attendance</h4>
+                <small class="text-muted">Submit your daily teaching records</small>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-secondary btn-sm" onclick="toggleRecords()">
+                <i class="bi bi-list-ul"></i> View Records
+            </button>
+            <button class="logout-btn" onclick="logout()">
+                <i class="bi bi-box-arrow-right"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <div class="container mt-4 pb-5" style="max-width: 940px;">
+
+        <!-- ══ ATTENDANCE FORM ══ -->
+        <form id="attendanceForm" onsubmit="submitAttendance(event)">
+
+            <!-- Volunteer Details -->
+            <div class="section-card">
+                <h5 class="form-section-title"><i class="bi bi-person-vcard me-2"></i>Volunteer Details</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" id="volName" class="form-control" placeholder="e.g. Rahul Verma" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Entry Number <span class="text-danger">*</span></label>
+                        <input type="text" id="volEntry" class="form-control" placeholder="e.g. 2022CSE1234" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Phone No. <span class="text-danger">*</span></label>
+                        <input type="tel" id="volPhone" class="form-control" placeholder="10-digit number" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Hostel <span class="text-danger">*</span></label>
+                        <input type="text" id="volHostel" class="form-control" placeholder="e.g. Nilgiri" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Class Details -->
+            <div class="section-card">
+                <h5 class="form-section-title"><i class="bi bi-book me-2"></i>Class Details</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Student's Name <span class="text-danger">*</span></label>
+                        <select class="form-select" id="studentSelect" required onchange="onStudentChange(this)">
+                            <option value="">Loading students from database…</option>
+                        </select>
+                    </div>
+                    <!-- Hidden field stores the student's Firebase doc ID -->
+                    <input type="hidden" id="studentId">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Topic Covered <span class="text-danger">*</span></label>
+                        <input type="text" id="topicCovered" class="form-control" placeholder="e.g. Fractions, Photosynthesis" required>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Class Date <span class="text-danger">*</span></label>
+                        <input type="date" id="classDate" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Class Day <span class="text-danger">*</span></label>
+                        <select class="form-select" id="classDay" required>
+                            <option value="">Select Day…</option>
+                            <option>Monday</option><option>Tuesday</option>
+                            <option>Wednesday</option><option>Thursday</option>
+                            <option>Friday</option><option>Saturday</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Mode of Teaching <span class="text-danger">*</span></label>
+                        <select class="form-select" id="teachMode" required>
+                            <option value="">Select Mode…</option>
+                            <option>Online</option>
+                            <option>Offline</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Class Timing <span class="text-muted">(e.g. 5PM – 6PM)</span> <span class="text-danger">*</span></label>
+                        <input type="text" id="classTiming" class="form-control" placeholder="5 PM - 6 PM" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">In Time <span class="text-danger">*</span></label>
+                        <input type="time" id="inTime" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Out Time <span class="text-danger">*</span></label>
+                        <input type="time" id="outTime" class="form-control" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Uploads & Feedback -->
+            <div class="section-card">
+                <h5 class="form-section-title"><i class="bi bi-file-earmark-arrow-up me-2"></i>Uploads & Feedback</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Picture Proof <span class="text-muted">(Max 10 MB)</span> <span class="text-danger">*</span></label>
+                        <input class="form-control" type="file" id="picProof" accept="image/*" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">In-Time Screenshot <span class="text-muted">(Optional)</span></label>
+                        <input class="form-control" type="file" id="inScreenshot" accept="image/*">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Photo of Test Taken <span class="text-muted">(Optional)</span></label>
+                        <input class="form-control" type="file" id="testPhoto" accept="image/*">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Marks Obtained in Test <span class="text-muted">(Optional, e.g. 18/20)</span></label>
+                        <input type="text" id="marksObtained" class="form-control" placeholder="e.g. 18/20">
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label">Feedback / Suggestions <span class="text-muted">(Optional)</span></label>
+                        <textarea class="form-control" id="feedback" rows="3" placeholder="Share your experience or challenges faced…"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                    <i class="bi bi-cloud-upload me-2"></i>Submit Attendance
+                </button>
+            </div>
+        </form>
+
+        <!-- ══ RECORDS PANEL ══ -->
+        <div id="recordsPanel" class="section-card mt-4">
+            <h5 class="form-section-title"><i class="bi bi-list-check me-2"></i>Submitted Records</h5>
+            <div class="table-responsive">
+                <table class="table table-hover table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Date</th>
+                            <th>Student</th>
+                            <th>Volunteer</th>
+                            <th>Topic</th>
+                            <th>Mode</th>
+                            <th>Time</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsBody">
+                        <tr><td colspan="7" class="text-center py-3">
+                            <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading…
+                        </td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:') ? 'http://127.0.0.1:5000' : window.location.origin;
+
+// ── Auth check ──────────────────────────────────────────────
+if (localStorage.getItem("loggedIn") !== "true") {
+    window.location.href = "login.html";
+}
+
+// ── Sidebar active ──────────────────────────────────────────
+(function() {
+    const page = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sidebarNav a').forEach(a => {
+        if (a.getAttribute('data-page') === page) a.classList.add('active');
+    });
+})();
+
+// ── Logout ───────────────────────────────────────────────────
+function logout() {
+    localStorage.removeItem("loggedIn");
+    localStorage.removeItem("userRole");
+    localStorage.removeItem("userName");
+    window.location.href = "login.html";
+}
+
+// ── Toast helper ────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+    const icon = type === 'success'
+        ? '<i class="bi bi-check-circle-fill text-success fs-5"></i>'
+        : '<i class="bi bi-x-circle-fill text-danger fs-5"></i>';
+    const el = document.createElement('div');
+    el.className = `toast-msg ${type}`;
+    el.innerHTML = `${icon}<span>${msg}</span>`;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+}
+
+// ── Set today's date ────────────────────────────────────────
+document.getElementById('classDate').valueAsDate = new Date();
+// Auto-set day name
+(function() {
+    const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+    const today = days[new Date().getDay()];
+    const daySelect = document.getElementById('classDay');
+    [...daySelect.options].forEach(opt => { if (opt.value === today) opt.selected = true; });
+})();
+
+// ── Load students from Firebase via backend ─────────────────
+let allStudents = [];
+
+function loadStudentDropdown() {
+    const select = document.getElementById('studentSelect');
+    fetch(`${API}/api/students`)
+        .then(r => r.json())
+        .then(students => {
+            allStudents = students;
+            select.innerHTML = '<option value="">Select a Student…</option>';
+            if (students.length === 0) {
+                select.innerHTML = '<option value="">No students found — add students first</option>';
+                return;
+            }
+            students.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value       = s.id;           // Firebase doc ID
+                opt.textContent = `${s.name} (${s.class})`;
+                opt.dataset.name = s.name;
+                select.appendChild(opt);
+            });
+        })
+        .catch(() => {
+            select.innerHTML = '<option value="">⚠ Server offline — run server.py</option>';
+            showToast('Could not load students. Is server.py running?', 'error');
+        });
+}
+
+// When a student is selected → store their name + id in hidden fields
+function onStudentChange(select) {
+    const selectedOpt = select.options[select.selectedIndex];
+    document.getElementById('studentId').value = select.value;
+}
+
+// ── Submit attendance form ──────────────────────────────────
+function submitAttendance(event) {
+    event.preventDefault();
+
+    const studentSelect = document.getElementById('studentSelect');
+    const studentId     = studentSelect.value;
+    const studentName   = studentSelect.options[studentSelect.selectedIndex]?.dataset?.name || '';
+
+    if (!studentId) {
+        showToast('Please select a student from the dropdown.', 'error');
+        return;
+    }
+
+    const payload = {
+        studentId:       studentId,
+        studentName:     studentName,
+        volunteerName:   document.getElementById('volName').value.trim(),
+        volunteerEntry:  document.getElementById('volEntry').value.trim(),
+        volunteerPhone:  document.getElementById('volPhone').value.trim(),
+        volunteerHostel: document.getElementById('volHostel').value.trim(),
+        topicCovered:    document.getElementById('topicCovered').value.trim(),
+        classDate:       document.getElementById('classDate').value,
+        classDay:        document.getElementById('classDay').value,
+        teachMode:       document.getElementById('teachMode').value,
+        classTiming:     document.getElementById('classTiming').value.trim(),
+        inTime:          document.getElementById('inTime').value,
+        outTime:         document.getElementById('outTime').value,
+        marksObtained:   document.getElementById('marksObtained').value.trim(),
+        feedback:        document.getElementById('feedback').value.trim(),
+    };
+
+    // Basic validation
+    for (const [key, val] of Object.entries(payload)) {
+        const required = ['studentId','studentName','volunteerName','volunteerEntry',
+                          'volunteerPhone','volunteerHostel','topicCovered',
+                          'classDate','classDay','teachMode','classTiming','inTime','outTime'];
+        if (required.includes(key) && !val) {
+            showToast('Please fill in all required fields.', 'error');
+            return;
+        }
+    }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled   = true;
+    btn.innerHTML  = '<span class="spinner-border spinner-border-sm me-2"></span>Saving to database…';
+
+    fetch(`${API}/api/attendance`, {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify(payload),
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.status === 'success') {
+            document.getElementById('successMsg').textContent =
+                `Attendance for "${studentName}" on ${payload.classDate} has been saved!`;
+            document.getElementById('successOverlay').style.display = 'flex';
+            document.getElementById('attendanceForm').reset();
+            document.getElementById('classDate').valueAsDate = new Date();
+            loadRecords();
+        } else {
+            showToast('Error: ' + (res.message || 'Unknown error'), 'error');
+        }
+    })
+    .catch(() => showToast('Server error. Is server.py running?', 'error'))
+    .finally(() => {
+        btn.disabled  = false;
+        btn.innerHTML = '<i class="bi bi-cloud-upload me-2"></i>Submit Attendance';
+    });
+}
+
+function closeSuccess() {
+    document.getElementById('successOverlay').style.display = 'none';
+}
+
+// ── Toggle records panel ────────────────────────────────────
+function toggleRecords() {
+    const panel = document.getElementById('recordsPanel');
+    if (panel.style.display === 'none' || panel.style.display === '') {
+        panel.style.display = 'block';
+        loadRecords();
+    } else {
+        panel.style.display = 'none';
+    }
+}
+
+// ── Load submitted records ──────────────────────────────────
+function loadRecords() {
+    const tbody = document.getElementById('recordsBody');
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading…</td></tr>';
+
+    fetch(`${API}/api/attendance?limit=30`)
+        .then(r => r.json())
+        .then(records => {
+            if (!records.length) {
+                tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">No records yet.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = '';
+            records.forEach(r => {
+                const modeClass = r.teachMode === 'Online' ? 'bg-info text-dark' : 'bg-success text-white';
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${r.classDate}</td>
+                        <td class="fw-semibold">${r.studentName}</td>
+                        <td>${r.volunteerName}</td>
+                        <td class="text-truncate" style="max-width:130px;" title="${r.topicCovered}">${r.topicCovered}</td>
+                        <td><span class="badge ${modeClass}">${r.teachMode}</span></td>
+                        <td>${r.inTime} – ${r.outTime}</td>
+                        <td>
+                            <button class="btn btn-sm btn-outline-danger" onclick="deleteRecord('${r.id}', this)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        })
+        .catch(() => {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center text-danger py-3">Server offline.</td></tr>';
+        });
+}
+
+function deleteRecord(id, btn) {
+    if (!confirm('Delete this attendance record?')) return;
+    btn.disabled = true;
+    fetch(`${API}/api/attendance/${id}`, { method: 'DELETE' })
+        .then(r => r.json())
+        .then(res => {
+            if (res.status === 'success') {
+                loadRecords();
+                showToast('Record deleted.');
+            }
+        })
+        .catch(() => showToast('Delete failed.', 'error'))
+        .finally(() => btn.disabled = false);
+}
+
+// ── Boot ─────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+    loadStudentDropdown();
+});
+</script>
+
+</body>
+</html>

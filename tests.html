@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tests & Assessments - NSS Bachpan Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { background: #f5f7fb; overflow-x: hidden; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 260px; height: 100vh;
+            background: linear-gradient(180deg, #0d6efd 0%, #0a58ca 100%);
+            position: fixed; color: white;
+            display: flex; flex-direction: column;
+            box-shadow: 4px 0 15px rgba(13,110,253,.25);
+            overflow-y: auto; z-index: 100;
+        }
+        .sidebar-brand { padding: 24px 20px 16px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.15); }
+        .sidebar-brand .brand-icon { font-size: 36px; margin-bottom: 6px; }
+        .sidebar-brand h3 { font-size: 18px; font-weight: 700; margin: 0; }
+        .sidebar-brand small { opacity: .75; font-size: 11px; }
+        .sidebar nav { padding: 12px 0; flex: 1; }
+        .sidebar a {
+            display: flex; align-items: center; gap: 12px;
+            color: rgba(255,255,255,.85); text-decoration: none;
+            padding: 12px 22px; font-size: 14px; font-weight: 500;
+            transition: all .25s; border-left: 3px solid transparent;
+        }
+        .sidebar a i { font-size: 18px; width: 22px; text-align: center; }
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(255,255,255,.15); color: white;
+            border-left-color: white; padding-left: 28px;
+        }
+        .sidebar a.active { font-weight: 700; }
+        .sidebar-footer { padding: 16px 22px; border-top: 1px solid rgba(255,255,255,.15); font-size: 12px; opacity: .7; text-align: center; }
+
+        /* ── Main ── */
+        .main { margin-left: 260px; }
+        .topbar { background: white; padding: 15px 30px; box-shadow: 0 2px 10px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: space-between; }
+        .logout-btn { background: #e53935; color: white; border: none; padding: 9px 20px; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 600; transition: .3s; }
+        .logout-btn:hover { background: #c62828; transform: translateY(-2px); }
+
+        /* ── Cards ── */
+        .section-card { background: white; border-radius: 15px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,.07); margin-bottom: 24px; }
+        .section-card > h5 { font-weight: 700; color: #212529; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+
+        /* ── Stat cards ── */
+        .stat-card { border-radius: 14px; padding: 22px; color: white; position: relative; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+        .stat-card::after { content:''; position:absolute; top:-20px; right:-20px; width:90px; height:90px; background:rgba(255,255,255,.1); border-radius:50%; }
+        .stat-card h2 { font-size: 36px; font-weight: 800; margin: 0; }
+        .stat-card p  { margin: 6px 0 0; opacity: .9; font-size: 13px; font-weight: 500; }
+        .stat-card .stat-icon { font-size: 28px; opacity: .35; position: absolute; right: 20px; top: 20px; }
+        .bg-grad-blue   { background: linear-gradient(135deg,#0d6efd,#4a9eff); }
+        .bg-grad-green  { background: linear-gradient(135deg,#198754,#28c76f); }
+        .bg-grad-orange { background: linear-gradient(135deg,#fd7e14,#ffb347); }
+        .bg-grad-purple { background: linear-gradient(135deg,#6f42c1,#a78bfa); }
+        .bg-grad-red    { background: linear-gradient(135deg,#dc3545,#ff6b6b); }
+        .bg-grad-teal   { background: linear-gradient(135deg,#0dcaf0,#20c997); }
+
+        /* ── Tabs ── */
+        .main-tabs { display: flex; gap: 8px; background: white; padding: 6px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,.06); margin-bottom: 24px; width: fit-content; }
+        .tab-btn { padding: 10px 24px; border-radius: 10px; border: none; background: transparent; font-weight: 600; font-size: 14px; color: #6c757d; cursor: pointer; transition: all .2s; }
+        .tab-btn.active { background: #0d6efd; color: white; box-shadow: 0 4px 12px rgba(13,110,253,.3); }
+        .tab-btn:hover:not(.active) { background: #f0f4ff; color: #0d6efd; }
+
+        /* ── Paper type selector ── */
+        .type-card {
+            border: 2.5px solid #e9ecef; border-radius: 16px; padding: 28px 20px;
+            text-align: center; cursor: pointer; transition: all .25s; background: white;
+        }
+        .type-card:hover, .type-card.selected {
+            border-color: #0d6efd; background: #f0f4ff;
+            transform: translateY(-4px); box-shadow: 0 8px 24px rgba(13,110,253,.15);
+        }
+        .type-card.selected .type-icon { background: #0d6efd; color: white; }
+        .type-icon {
+            width: 60px; height: 60px; border-radius: 14px; margin: 0 auto 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; background: #f0f4ff; color: #0d6efd; transition: .2s;
+        }
+        .type-card h6 { font-weight: 700; margin-bottom: 6px; font-size: 14px; }
+        .type-card p  { font-size: 12px; color: #6c757d; margin: 0; }
+
+        /* ── Form section title ── */
+        .form-section-title { border-left: 4px solid #0d6efd; padding: 4px 0 4px 12px; margin: 20px 0 14px; color: #0d6efd; font-weight: 700; font-size: 14px; }
+
+        /* ── MCQ Question builder ── */
+        .question-block { background: #f8f9ff; border: 1.5px solid #dee2e6; border-radius: 14px; padding: 18px; margin-bottom: 14px; position: relative; }
+        .question-block .q-num { background: #0d6efd; color: white; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+        .option-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .option-row input[type="radio"] { width: 18px; height: 18px; accent-color: #198754; cursor: pointer; flex-shrink: 0; }
+        .option-letter { width: 28px; height: 28px; border-radius: 50%; background: #e9ecef; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px; flex-shrink: 0; }
+        .correct-hint { font-size: 11px; color: #6c757d; margin-top: 6px; }
+        .remove-q-btn { position: absolute; top: 12px; right: 14px; background: #fff5f5; border: 1px solid #fca5a5; color: #dc3545; border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
+        .remove-q-btn:hover { background: #fee2e2; }
+
+        /* ── Fill blank builder ── */
+        .fill-block { background: #f8f9ff; border: 1.5px solid #dee2e6; border-radius: 14px; padding: 16px 18px; margin-bottom: 12px; position: relative; }
+        .blank-hint { font-size: 11px; color: #6c757d; }
+
+        /* ── Paper repo cards ── */
+        .paper-card {
+            background: white; border: 2px solid #e9ecef; border-radius: 14px; padding: 18px;
+            transition: all .25s; height: 100%;
+        }
+        .paper-card:hover { border-color: #0d6efd; box-shadow: 0 6px 20px rgba(13,110,253,.1); }
+        .paper-type-badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; }
+        .badge-mcq     { background: #d1fae5; color: #065f46; }
+        .badge-fill    { background: #fef3c7; color: #92400e; }
+        .badge-pdf     { background: #fee2e2; color: #991b1b; }
+        .badge-offline { background: #ede9fe; color: #5b21b6; }
+
+        /* ── Print styles ── */
+        @media print {
+            .sidebar, .topbar, .no-print, .main-tabs { display: none !important; }
+            .main { margin-left: 0 !important; }
+            body { background: white !important; }
+            #printArea { display: block !important; }
+        }
+        #printArea { display: none; }
+
+        /* ── Score badge ── */
+        .score-badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+        .score-great   { background: #d1fae5; color: #065f46; }
+        .score-good    { background: #dbeafe; color: #1d4ed8; }
+        .score-avg     { background: #fef3c7; color: #92400e; }
+        .score-poor    { background: #fee2e2; color: #991b1b; }
+
+        /* ── Upload zone ── */
+        .upload-zone {
+            border: 2.5px dashed #0d6efd; border-radius: 14px; padding: 36px;
+            text-align: center; cursor: pointer; background: #f0f4ff;
+            transition: all .2s;
+        }
+        .upload-zone:hover { background: #e8f0fe; }
+        .upload-zone i { font-size: 40px; color: #0d6efd; }
+
+        /* ── Toast ── */
+        #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+        .toast-msg { background: white; border-radius: 12px; padding: 14px 20px; margin-bottom: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.15); display: flex; align-items: center; gap: 10px; animation: slideIn .3s ease; min-width: 280px; }
+        @keyframes slideIn { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
+        .toast-msg.success { border-left: 4px solid #28a745; }
+        .toast-msg.error   { border-left: 4px solid #dc3545; }
+
+        /* ── Overlays ── */
+        .overlay { position:fixed; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; z-index:10000; }
+        .overlay-box { background:white; border-radius:16px; padding:32px 28px; max-width:420px; width:90%; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.25); animation:popIn .25s ease; }
+        @keyframes popIn { from{transform:scale(.85);opacity:0} to{transform:scale(1);opacity:1} }
+
+        /* ── Step indicator ── */
+        .step-bar { display:flex; gap:0; margin-bottom:28px; }
+        .step { flex:1; text-align:center; position:relative; }
+        .step::before { content:''; position:absolute; top:17px; left:50%; width:100%; height:2px; background:#dee2e6; z-index:0; }
+        .step:last-child::before { display:none; }
+        .step-dot { width:36px; height:36px; border-radius:50%; background:#dee2e6; color:#6c757d; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:14px; margin:0 auto 6px; position:relative; z-index:1; transition:.2s; }
+        .step.active .step-dot { background:#0d6efd; color:white; box-shadow:0 0 0 4px rgba(13,110,253,.2); }
+        .step.done .step-dot { background:#198754; color:white; }
+        .step.done::before { background:#198754; }
+        .step-label { font-size:11px; font-weight:600; color:#6c757d; }
+        .step.active .step-label { color:#0d6efd; }
+        .step.done .step-label  { color:#198754; }
+
+        /* ── Student score panel ── */
+        .student-score-row { background: #f8f9ff; border-left: 4px solid #0d6efd; border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+        .student-score-row .test-title { font-weight: 700; font-size: 14px; color: #212529; }
+        .student-score-row .test-meta  { font-size: 12px; color: #6c757d; margin-top: 4px; }
+
+        table td, table th { vertical-align: middle; font-size: 13px; }
+        .form-label { font-weight: 600; font-size: 13px; color: #495057; }
+        .form-control:focus, .form-select:focus { border-color: #0d6efd; box-shadow: 0 0 0 3px rgba(13,110,253,.1); }
+    </style>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+
+<!-- ══ DELETE OVERLAY ══ -->
+<div id="deleteOverlay" class="overlay" style="display:none;">
+    <div class="overlay-box">
+        <div style="width:64px;height:64px;background:#ffe8e8;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#dc3545;"><i class="bi bi-trash3-fill"></i></div>
+        <h5 class="fw-bold mb-2">Delete Item?</h5>
+        <p class="text-muted mb-4" id="deleteMsg">This cannot be undone.</p>
+        <div class="d-flex gap-3 justify-content-center">
+            <button class="btn btn-outline-secondary px-4" onclick="closeOverlay('deleteOverlay')">Cancel</button>
+            <button class="btn btn-danger px-4" id="confirmDeleteBtn">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ SUCCESS OVERLAY ══ -->
+<div id="successOverlay" class="overlay" style="display:none;">
+    <div class="overlay-box">
+        <div style="font-size:56px;color:#28a745;"><i class="bi bi-check-circle-fill"></i></div>
+        <h4 class="fw-bold mt-3" id="successTitle">Saved!</h4>
+        <p class="text-muted" id="successMsg">Done.</p>
+        <div class="d-flex gap-3 justify-content-center mt-4" id="successActions">
+            <button class="btn btn-outline-secondary" onclick="closeOverlay('successOverlay')">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ SIDEBAR ══ -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+            <img src="photos/bachpan.jpeg" alt="Bachpan Logo" style="height: 54px; width: 54px; object-fit: cover; border-radius: 50%; background: white; padding: 3px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+        </div>
+        <h3>Bachpan</h3>
+        <small>Education Portal</small>
+    </div>
+    <nav id="sidebarNav">
+        <a href="index.html"           data-page="index.html">          <i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="students.html"        data-page="students.html">        <i class="bi bi-people"></i> Students</a>
+        <a href="volunteers.html"      data-page="volunteers.html">      <i class="bi bi-person-badge"></i> Volunteers</a>
+        <a href="attendance.html"      data-page="attendance.html">      <i class="bi bi-calendar-check"></i> Attendance</a>
+        <a href="study-materials.html" data-page="study-materials.html"> <i class="bi bi-book"></i> Study Material</a>
+        <a href="tests.html"           data-page="tests.html">           <i class="bi bi-file-earmark-text"></i> Tests</a>
+        <a href="reports.html"         data-page="reports.html">         <i class="bi bi-bar-chart"></i> Reports</a>
+        <a href="gallery.html"         data-page="gallery.html">         <i class="bi bi-images"></i> Gallery</a>
+    </nav>
+    <div class="sidebar-footer">© 2026 NSS Bachpan</div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+    <div class="topbar d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <img src="photos/logo.png" alt="NSS Logo" style="height: 46px; width: 46px; object-fit: contain;">
+            <div>
+                <h4 class="mb-0 fw-bold">Tests & Assessments</h4>
+                <small class="text-muted">Manage test papers, log scores and track student performance</small>
+            </div>
+        </div>
+        <div class="d-flex gap-2 no-print">
+            <button class="btn btn-primary" id="topbarCreateBtn" onclick="showView('builderView')">
+                <i class="bi bi-plus-circle me-1"></i>Create Test Paper
+            </button>
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#logScoreModal">
+                <i class="bi bi-pencil-square me-1"></i>Log Score
+            </button>
+            <button class="logout-btn" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4 mt-4 pb-5">
+
+        <!-- ══════════════════════════════════════════
+             MAIN DASHBOARD VIEW (tabs)
+        ══════════════════════════════════════════ -->
+        <div id="mainView">
+            <!-- Tab nav -->
+            <div class="main-tabs no-print">
+                <button class="tab-btn active" id="tab-papers" onclick="switchTab('papers')">
+                    <i class="bi bi-file-earmark-text me-2"></i>Test Papers
+                </button>
+                <button class="tab-btn" id="tab-scores" onclick="switchTab('scores')">
+                    <i class="bi bi-journal-check me-2"></i>Score Records
+                </button>
+            </div>
+
+            <!-- ─── TAB: TEST PAPERS ─────────────────────────── -->
+            <div id="tabPapers">
+                <!-- Stats -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card bg-grad-blue">
+                            <i class="bi bi-files stat-icon"></i>
+                            <h2 id="pStatTotal">—</h2><p>Total Papers</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card bg-grad-green">
+                            <i class="bi bi-check2-square stat-icon"></i>
+                            <h2 id="pStatMcq">—</h2><p>MCQ Papers</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card bg-grad-orange">
+                            <i class="bi bi-card-text stat-icon"></i>
+                            <h2 id="pStatFill">—</h2><p>Fill-in-Blank</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card bg-grad-purple">
+                            <i class="bi bi-file-earmark-pdf stat-icon"></i>
+                            <h2 id="pStatPdf">—</h2><p>PDF / Offline</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search -->
+                <div class="section-card py-3 mb-4">
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <input type="text" id="paperSearch" class="form-control" placeholder="🔍  Search papers by title, subject or class…" oninput="filterPapers()">
+                        </div>
+                        <div class="col-md-3">
+                            <select class="form-select" id="paperTypeFilter" onchange="filterPapers()">
+                                <option value="">All Types</option>
+                                <option value="mcq">MCQ</option>
+                                <option value="fill">Fill in Blanks</option>
+                                <option value="pdf">PDF Upload</option>
+                                <option value="offline">Offline / Printable</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <select class="form-select" id="paperSubjectFilter" onchange="filterPapers()">
+                                <option value="">All Subjects</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Papers Grid -->
+                <div class="row g-3" id="papersGrid">
+                    <div class="col-12 text-center py-5">
+                        <div class="spinner-border text-primary mb-3"></div>
+                        <h5 class="text-muted">Loading test papers…</h5>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ─── TAB: SCORE RECORDS ──────────────────────── -->
+            <div id="tabScores" style="display:none;">
+                <!-- Stats -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-3"><div class="stat-card bg-grad-blue"><i class="bi bi-file-earmark-check stat-icon"></i><h2 id="statTotal">—</h2><p>Total Scores Logged</p></div></div>
+                    <div class="col-md-3"><div class="stat-card bg-grad-green"><i class="bi bi-people stat-icon"></i><h2 id="statStudents">—</h2><p>Students Tested</p></div></div>
+                    <div class="col-md-3"><div class="stat-card bg-grad-orange"><i class="bi bi-graph-up stat-icon"></i><h2 id="statAvg">—</h2><p>Avg. Score %</p></div></div>
+                    <div class="col-md-3"><div class="stat-card bg-grad-purple"><i class="bi bi-trophy stat-icon"></i><h2 id="statTop">—</h2><p>Top Performer</p></div></div>
+                </div>
+
+                <!-- Filters -->
+                <div class="section-card py-3 mb-4">
+                    <div class="row g-2">
+                        <div class="col-md-5"><input type="text" id="scoreSearch" class="form-control" placeholder="🔍  Search by student name or test title…" oninput="applyScoreFilters()"></div>
+                        <div class="col-md-3"><select class="form-select" id="subjectFilter" onchange="applyScoreFilters()"><option value="">All Subjects</option></select></div>
+                        <div class="col-md-2"><select class="form-select" id="statusFilter" onchange="applyScoreFilters()"><option value="">All Status</option><option value="pass">Pass (≥50%)</option><option value="fail">Fail (&lt;50%)</option></select></div>
+                        <div class="col-md-2"><button class="btn btn-outline-secondary w-100" onclick="exportCSV()"><i class="bi bi-download me-1"></i>Export</button></div>
+                    </div>
+                </div>
+
+                <!-- Scores Table -->
+                <div class="section-card">
+                    <h5><i class="bi bi-journal-check text-primary me-2"></i>All Test Score Records</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr><th>#</th><th>Student</th><th>Class</th><th>Test Title</th><th>Subject</th><th>Score</th><th>%</th><th>Status</th><th>Date</th><th>Volunteer</th><th></th></tr>
+                            </thead>
+                            <tbody id="testsTableBody">
+                                <tr><td colspan="11" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Per-student summary -->
+                <div class="section-card">
+                    <h5><i class="bi bi-person-lines-fill text-success me-2"></i>Student Score Summary</h5>
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-light">
+                                <tr><th>Student</th><th>Class</th><th>Tests Taken</th><th>Avg %</th><th>Best</th><th>Worst</th><th>Action</th></tr>
+                            </thead>
+                            <tbody id="summaryTableBody"><tr><td colspan="7" class="text-center py-4 text-muted">Loading…</td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             PAPER BUILDER VIEW
+        ══════════════════════════════════════════ -->
+        <div id="builderView" style="display:none;">
+            <button class="btn btn-outline-secondary mb-4 no-print" onclick="showView('mainView')">
+                <i class="bi bi-arrow-left me-2"></i>Back to Tests
+            </button>
+
+            <!-- Step bar -->
+            <div class="step-bar no-print" id="stepBar">
+                <div class="step active" id="step1"><div class="step-dot">1</div><div class="step-label">Select Type</div></div>
+                <div class="step" id="step2"><div class="step-dot">2</div><div class="step-label">Paper Details</div></div>
+                <div class="step" id="step3"><div class="step-dot">3</div><div class="step-label">Add Questions</div></div>
+                <div class="step" id="step4"><div class="step-dot">4</div><div class="step-label">Save</div></div>
+            </div>
+
+            <!-- STEP 1: Type Selection -->
+            <div id="builderStep1">
+                <div class="section-card">
+                    <h5><i class="bi bi-grid-3x3-gap text-primary me-2"></i>Select Test Paper Type</h5>
+                    <div class="row g-3 mt-1">
+                        <div class="col-md-3">
+                            <div class="type-card" id="typeCard-mcq" onclick="selectType('mcq')">
+                                <div class="type-icon"><i class="bi bi-check2-square"></i></div>
+                                <h6>MCQ Online Test</h6>
+                                <p>Multiple choice questions with 4 options. Auto-graded when students attempt online.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="type-card" id="typeCard-fill" onclick="selectType('fill')">
+                                <div class="type-icon"><i class="bi bi-card-text"></i></div>
+                                <h6>Fill in the Blanks</h6>
+                                <p>Sentences with blanks. Students fill in missing words. Great for vocabulary & facts.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="type-card" id="typeCard-pdf" onclick="selectType('pdf')">
+                                <div class="type-icon"><i class="bi bi-file-earmark-pdf"></i></div>
+                                <h6>Upload PDF Paper</h6>
+                                <p>Attach a Google Drive / OneDrive link to an existing scanned or typed test paper.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="type-card" id="typeCard-offline" onclick="selectType('offline')">
+                                <div class="type-icon"><i class="bi bi-printer"></i></div>
+                                <h6>Offline / Printable</h6>
+                                <p>Write custom questions. We generate a printable test sheet you can hand out in class.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-end">
+                        <button class="btn btn-primary px-5" onclick="goToStep2()" id="step1Next" disabled>
+                            Next: Paper Details <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: Paper Details (shared) -->
+            <div id="builderStep2" style="display:none;">
+                <div class="section-card">
+                    <h5><i class="bi bi-card-heading text-primary me-2"></i>Paper Details</h5>
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label class="form-label">Test Title <span class="text-danger">*</span></label>
+                            <input type="text" id="bTitle" class="form-control" placeholder="e.g. Weekly Math Test 3 — Fractions">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Subject <span class="text-danger">*</span></label>
+                            <select class="form-select" id="bSubject">
+                                <option value="">Select…</option>
+                                <option>Mathematics</option><option>Science</option><option>English</option>
+                                <option>Social Science</option><option>Hindi</option><option>General Knowledge</option><option>Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Class / Grade <span class="text-danger">*</span></label>
+                            <select class="form-select" id="bClass">
+                                <option value="">Select…</option>
+                                <option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option>
+                                <option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option>
+                                <option>All Classes</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Total Marks</label>
+                            <input type="number" id="bMaxMarks" class="form-control" placeholder="e.g. 20" min="1">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Duration</label>
+                            <input type="text" id="bDuration" class="form-control" placeholder="e.g. 30 minutes">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Topic / Chapter</label>
+                            <input type="text" id="bTopic" class="form-control" placeholder="e.g. Fractions & Decimals, Chapter 3">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Created By (Volunteer)</label>
+                            <input type="text" id="bCreatedBy" class="form-control" placeholder="Volunteer name">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Date</label>
+                            <input type="date" id="bDate" class="form-control">
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label">Instructions for Students</label>
+                            <input type="text" id="bInstructions" class="form-control" placeholder="e.g. Attempt all questions. Each question carries 1 mark.">
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <button class="btn btn-outline-secondary px-4" onclick="goToStep1()"><i class="bi bi-arrow-left me-1"></i>Back</button>
+                        <button class="btn btn-primary px-5" onclick="goToStep3()">
+                            Next: Add Questions <i class="bi bi-arrow-right ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 3: Questions (changes based on type) -->
+            <div id="builderStep3" style="display:none;">
+
+                <!-- MCQ Builder -->
+                <div id="mcqBuilder" style="display:none;">
+                    <div class="section-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0"><i class="bi bi-check2-square text-success me-2"></i>MCQ Questions</h5>
+                            <button class="btn btn-success btn-sm" onclick="addMcqQuestion()">
+                                <i class="bi bi-plus me-1"></i>Add Question
+                            </button>
+                        </div>
+                        <p class="text-muted small mb-3"><i class="bi bi-info-circle me-1"></i>Click the radio button <strong>next to the correct answer</strong> to mark it.</p>
+                        <div id="mcqQuestionsContainer"></div>
+                    </div>
+                </div>
+
+                <!-- Fill in Blanks Builder -->
+                <div id="fillBuilder" style="display:none;">
+                    <div class="section-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0"><i class="bi bi-card-text text-warning me-2"></i>Fill in the Blanks</h5>
+                            <button class="btn btn-warning btn-sm text-dark" onclick="addFillQuestion()">
+                                <i class="bi bi-plus me-1"></i>Add Sentence
+                            </button>
+                        </div>
+                        <p class="text-muted small mb-3"><i class="bi bi-info-circle me-1"></i>Use <code>___</code> (three underscores) in the sentence where the blank should appear.</p>
+                        <div id="fillQuestionsContainer"></div>
+                    </div>
+                </div>
+
+                <!-- PDF Upload -->
+                <div id="pdfBuilder" style="display:none;">
+                    <div class="section-card">
+                        <h5><i class="bi bi-file-earmark-pdf text-danger me-2"></i>Upload PDF / Test Paper Link</h5>
+                        <p class="text-muted small mb-4">Paste a Google Drive or OneDrive <em>shareable link</em> to your test paper PDF.</p>
+                        <div class="upload-zone mb-3" onclick="document.getElementById('pdfUrlInput').focus()">
+                            <i class="bi bi-cloud-upload"></i>
+                            <p class="mt-2 fw-bold mb-1">Paste your file link below</p>
+                            <p class="text-muted small">Google Drive → Share → "Anyone with link" → Copy Link</p>
+                        </div>
+                        <label class="form-label">PDF / File Link <span class="text-danger">*</span></label>
+                        <input type="url" id="pdfUrlInput" class="form-control" placeholder="https://drive.google.com/file/d/…">
+                        <div class="form-text mt-1">The link will be stored and shown as an "Open Paper" button in the repository.</div>
+                        <div id="pdfPreview" class="mt-3" style="display:none;">
+                            <span class="text-success fw-semibold"><i class="bi bi-check-circle me-1"></i>Link saved:</span>
+                            <a id="pdfPreviewLink" href="#" target="_blank" class="ms-2">Open PDF</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Offline / Printable Builder -->
+                <div id="offlineBuilder" style="display:none;">
+                    <div class="section-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="mb-0"><i class="bi bi-printer text-purple me-2" style="color:#6f42c1"></i>Offline / Printable Questions</h5>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-secondary btn-sm" onclick="addOfflineQuestion()">
+                                    <i class="bi bi-plus me-1"></i>Add Question
+                                </button>
+                                <button class="btn btn-outline-dark btn-sm no-print" onclick="printPaper()">
+                                    <i class="bi bi-printer me-1"></i>Print Preview
+                                </button>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-3"><i class="bi bi-info-circle me-1"></i>Add your questions below. Use the Print Preview button to generate a printable sheet.</p>
+                        <div id="offlineQuestionsContainer"></div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between mt-2">
+                    <button class="btn btn-outline-secondary px-4 no-print" onclick="goToStep2()"><i class="bi bi-arrow-left me-1"></i>Back</button>
+                    <button class="btn btn-success px-5 no-print" onclick="savePaper()">
+                        <i class="bi bi-cloud-check me-1"></i>Save Test Paper
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             PAPER PREVIEW / DETAIL VIEW
+        ══════════════════════════════════════════ -->
+        <div id="previewView" style="display:none;">
+            <div class="no-print d-flex justify-content-between align-items-center mb-4">
+                <button class="btn btn-outline-secondary" onclick="showView('mainView')">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Papers
+                </button>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-dark" onclick="printPaperFromPreview()">
+                        <i class="bi bi-printer me-1"></i>Print
+                    </button>
+                    <button class="btn btn-outline-danger" id="previewDeleteBtn">
+                        <i class="bi bi-trash me-1"></i>Delete Paper
+                    </button>
+                </div>
+            </div>
+
+            <!-- Paper header -->
+            <div class="section-card mb-4" id="previewHeader"></div>
+
+            <!-- Questions area -->
+            <div class="section-card" id="previewQuestions"></div>
+        </div>
+
+        <!-- ══════════════════════════════════════════
+             STUDENT SCORE DETAIL VIEW
+        ══════════════════════════════════════════ -->
+        <div id="studentScoresPanel" style="display:none;">
+            <button class="btn btn-outline-secondary mb-4 no-print" onclick="closeStudentPanel()">
+                <i class="bi bi-arrow-left me-2"></i>Back to Tests
+            </button>
+            <div class="section-card d-flex align-items-center gap-4 mb-4">
+                <div id="spAvatar" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#0d6efd,#4a9eff);color:white;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">A</div>
+                <div class="flex-grow-1">
+                    <h4 class="fw-bold mb-1" id="spName">—</h4>
+                    <p class="text-muted mb-0"><i class="bi bi-mortarboard me-1"></i>Class: <strong id="spClass">—</strong></p>
+                </div>
+                <div class="text-center px-4"><h2 class="fw-bold text-primary mb-0" id="spTotal">0</h2><small class="text-muted">Tests Taken</small></div>
+                <div class="text-center px-4"><h2 class="fw-bold text-success mb-0" id="spAvg">—</h2><small class="text-muted">Avg Score %</small></div>
+                <a href="reports.html" class="btn btn-outline-primary btn-sm"><i class="bi bi-bar-chart me-1"></i>Full Report</a>
+            </div>
+            <div class="section-card">
+                <h5><i class="bi bi-list-check text-primary me-2"></i>All Tests for This Student</h5>
+                <div id="spScoresList"><div class="text-center py-4 text-muted">Loading…</div></div>
+            </div>
+        </div>
+
+    </div><!-- /container -->
+</div><!-- /main -->
+
+<!-- ══ LOG SCORE MODAL ══ -->
+<div class="modal fade" id="logScoreModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title"><i class="bi bi-journal-plus me-2"></i>Log Student Test Score</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted small mb-3"><i class="bi bi-info-circle text-primary me-1"></i>Saving a score will <strong>automatically update the student's profile</strong> in Reports.</p>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Student <span class="text-danger">*</span></label>
+                        <select class="form-select" id="lsStudent" onchange="onStudentSelect()"><option value="">Loading students…</option></select>
+                    </div>
+                    <input type="hidden" id="lsStudentId">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Test Title <span class="text-danger">*</span></label>
+                        <input type="text" id="lsTitle" class="form-control" placeholder="e.g. Weekly Math Test — Fractions">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+                        <select class="form-select" id="lsSubject">
+                            <option value="">Select…</option>
+                            <option>Mathematics</option><option>Science</option><option>English</option>
+                            <option>Social Science</option><option>Hindi</option><option>General Knowledge</option><option>Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Test Date <span class="text-danger">*</span></label>
+                        <input type="date" id="lsDate" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Test Format</label>
+                        <select class="form-select" id="lsFormat">
+                            <option value="pdf">PDF / Paper</option>
+                            <option value="mcq">MCQ Online</option>
+                            <option value="fill">Fill in Blanks</option>
+                            <option value="oral">Oral Test</option>
+                            <option value="offline">Offline</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Marks Obtained <span class="text-danger">*</span></label>
+                        <input type="number" id="lsObtained" class="form-control" min="0" placeholder="e.g. 16" oninput="calcPercent()">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Total Marks <span class="text-danger">*</span></label>
+                        <input type="number" id="lsTotal" class="form-control" min="1" placeholder="e.g. 20" oninput="calcPercent()">
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <div class="w-100 text-center rounded p-2" style="background:#f0f4ff;">
+                            <div class="fw-bold text-primary fs-5" id="lsPctDisplay">— %</div>
+                            <small class="text-muted">Score %</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <div class="w-100 text-center rounded p-2" id="lsStatusCard" style="background:#f9fafb;">
+                            <div class="fw-bold fs-5" id="lsStatusDisplay">—</div>
+                            <small class="text-muted">Status</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Volunteer Name</label>
+                        <input type="text" id="lsVolunteer" class="form-control" placeholder="Who conducted the test?">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Topic Tested</label>
+                        <input type="text" id="lsTopic" class="form-control" placeholder="e.g. Fractions & Decimals">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Remarks <span class="text-muted">(Optional)</span></label>
+                        <textarea class="form-control" id="lsRemarks" rows="2" placeholder="Any observations…"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-success" onclick="logScore()"><i class="bi bi-cloud-upload me-1"></i>Save Score</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ PRINT AREA ══ -->
+<div id="printArea" style="display:none;"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:') ? 'http://127.0.0.1:5000' : window.location.origin;
+let allTests = [], allStudents = [], allPapers = [];
+let selectedType = '';
+let currentMcqCount = 0, currentFillCount = 0, currentOfflineCount = 0;
+let currentPreviewId = '';
+
+// ─── Auth + Sidebar ────────────────────────────────────
+if (localStorage.getItem('loggedIn') !== 'true') window.location.href = 'login.html';
+(function(){
+    const page = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sidebarNav a').forEach(a => {
+        if (a.getAttribute('data-page') === page) a.classList.add('active');
+    });
+})();
+function logout(){ localStorage.clear(); window.location.href = 'login.html'; }
+
+// ─── Toast ──────────────────────────────────────────────
+function showToast(msg, type='success'){
+    const icon = type==='success'
+        ? '<i class="bi bi-check-circle-fill text-success fs-5"></i>'
+        : '<i class="bi bi-x-circle-fill text-danger fs-5"></i>';
+    const el = document.createElement('div');
+    el.className = `toast-msg ${type}`;
+    el.innerHTML = `${icon}<span>${msg}</span>`;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(()=>el.remove(), 4500);
+}
+
+// ─── Overlay helpers ────────────────────────────────────
+function openOverlay(id){ document.getElementById(id).style.display='flex'; }
+function closeOverlay(id){ document.getElementById(id).style.display='none'; }
+
+// ─── View switcher ──────────────────────────────────────
+function showView(id){
+    ['mainView','builderView','previewView','studentScoresPanel'].forEach(v=>{
+        document.getElementById(v).style.display = v===id ? 'block' : 'none';
+    });
+    // Update topbar button
+    const btn = document.getElementById('topbarCreateBtn');
+    if(id==='builderView'){
+        btn.innerHTML='<i class="bi bi-x-lg me-1"></i>Cancel';
+        btn.onclick = ()=>showView('mainView');
+    } else {
+        btn.innerHTML='<i class="bi bi-plus-circle me-1"></i>Create Test Paper';
+        btn.onclick = ()=>showView('builderView');
+    }
+    if(id==='builderView') resetBuilder();
+}
+
+// ─── Tab switcher ───────────────────────────────────────
+function switchTab(tab){
+    document.getElementById('tabPapers').style.display = tab==='papers' ? 'block' : 'none';
+    document.getElementById('tabScores').style.display = tab==='scores' ? 'block' : 'none';
+    document.getElementById('tab-papers').classList.toggle('active', tab==='papers');
+    document.getElementById('tab-scores').classList.toggle('active', tab==='scores');
+    if(tab==='scores' && !allTests.length) loadTests();
+}
+
+// ══════════════════════════════════════════════════════════
+//  BUILDER LOGIC
+// ══════════════════════════════════════════════════════════
+function resetBuilder(){
+    selectedType='';
+    currentMcqCount=0; currentFillCount=0; currentOfflineCount=0;
+    document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+    document.getElementById('step1Next').disabled=true;
+    goToStep(1);
+    // Clear inputs
+    ['bTitle','bSubject','bClass','bMaxMarks','bDuration','bTopic','bCreatedBy','bInstructions','pdfUrlInput'].forEach(id=>{
+        const el=document.getElementById(id); if(el){if(el.tagName==='SELECT') el.selectedIndex=0; else el.value='';}
+    });
+    document.getElementById('bDate').valueAsDate = new Date();
+    document.getElementById('mcqQuestionsContainer').innerHTML='';
+    document.getElementById('fillQuestionsContainer').innerHTML='';
+    document.getElementById('offlineQuestionsContainer').innerHTML='';
+    document.getElementById('pdfPreview').style.display='none';
+}
+
+function selectType(type){
+    selectedType=type;
+    document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+    document.getElementById(`typeCard-${type}`).classList.add('selected');
+    document.getElementById('step1Next').disabled=false;
+}
+
+function goToStep(n){
+    ['builderStep1','builderStep2','builderStep3'].forEach((id,i)=>{
+        document.getElementById(id).style.display = i+1===n ? 'block' : 'none';
+    });
+    // Update step bar
+    [1,2,3,4].forEach(i=>{
+        const el = document.getElementById(`step${i}`);
+        el.classList.remove('active','done');
+        if(i<n) el.classList.add('done');
+        else if(i===n) el.classList.add('active');
+    });
+}
+
+function goToStep1(){ goToStep(1); }
+
+function goToStep2(){
+    if(!selectedType){ showToast('Please select a test type first.','error'); return; }
+    goToStep(2);
+}
+
+function goToStep3(){
+    const title   = document.getElementById('bTitle').value.trim();
+    const subject = document.getElementById('bSubject').value;
+    const cls     = document.getElementById('bClass').value;
+    if(!title||!subject||!cls){ showToast('Please fill in Title, Subject and Class.','error'); return; }
+
+    // Show right question builder
+    ['mcqBuilder','fillBuilder','pdfBuilder','offlineBuilder'].forEach(id=>{
+        document.getElementById(id).style.display='none';
+    });
+    document.getElementById(`${selectedType}Builder`).style.display='block';
+
+    // Pre-populate with 1 question if empty
+    if(selectedType==='mcq' && currentMcqCount===0) addMcqQuestion();
+    if(selectedType==='fill' && currentFillCount===0) addFillQuestion();
+    if(selectedType==='offline' && currentOfflineCount===0) addOfflineQuestion();
+
+    goToStep(3);
+}
+
+// ─── MCQ ───────────────────────────────────────────────
+function addMcqQuestion(){
+    currentMcqCount++;
+    const n = currentMcqCount;
+    const container = document.getElementById('mcqQuestionsContainer');
+    const div = document.createElement('div');
+    div.className='question-block';
+    div.id=`mcqQ${n}`;
+    div.innerHTML=`
+        <div class="d-flex align-items-start gap-3 mb-3">
+            <div class="q-num">${n}</div>
+            <input type="text" class="form-control" id="mcqQText${n}" placeholder="Type your question here…">
+        </div>
+        <div class="row g-2">
+            ${['A','B','C','D'].map((l,i)=>`
+            <div class="col-md-6">
+                <div class="option-row">
+                    <input type="radio" name="mcqCorrect${n}" value="${i}" id="mcqOpt${n}_${i}" title="Mark as correct answer">
+                    <div class="option-letter">${l}</div>
+                    <input type="text" class="form-control form-control-sm" id="mcqOptText${n}_${i}" placeholder="Option ${l}">
+                </div>
+            </div>`).join('')}
+        </div>
+        <div class="correct-hint"><i class="bi bi-info-circle me-1"></i>Select the radio button to mark the correct answer.</div>
+        ${n>1 ? `<button class="remove-q-btn" onclick="removeBlock('mcqQ${n}')"><i class="bi bi-trash"></i> Remove</button>` : ''}
+    `;
+    container.appendChild(div);
+    div.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+// ─── Fill in Blanks ─────────────────────────────────────
+function addFillQuestion(){
+    currentFillCount++;
+    const n = currentFillCount;
+    const container = document.getElementById('fillQuestionsContainer');
+    const div = document.createElement('div');
+    div.className='fill-block';
+    div.id=`fillQ${n}`;
+    div.innerHTML=`
+        <div class="d-flex align-items-start gap-3 mb-2">
+            <div class="q-num">${n}</div>
+            <div class="flex-grow-1">
+                <input type="text" class="form-control mb-2" id="fillSentence${n}" placeholder="Type sentence with ___ for the blank. E.g.: The largest planet is ___.">
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="text-muted small fw-semibold" style="white-space:nowrap;">Correct Answer:</span>
+                    <input type="text" class="form-control form-control-sm" id="fillAnswer${n}" placeholder="e.g. Jupiter">
+                </div>
+            </div>
+        </div>
+        ${n>1 ? `<button class="remove-q-btn" onclick="removeBlock('fillQ${n}')"><i class="bi bi-trash"></i> Remove</button>` : ''}
+    `;
+    container.appendChild(div);
+    div.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+// ─── Offline ────────────────────────────────────────────
+function addOfflineQuestion(){
+    currentOfflineCount++;
+    const n = currentOfflineCount;
+    const container = document.getElementById('offlineQuestionsContainer');
+    const div = document.createElement('div');
+    div.className='fill-block';
+    div.id=`offQ${n}`;
+    div.innerHTML=`
+        <div class="d-flex align-items-start gap-3 mb-2">
+            <div class="q-num">${n}</div>
+            <div class="flex-grow-1">
+                <div class="row g-2">
+                    <div class="col-md-9">
+                        <input type="text" class="form-control" id="offQText${n}" placeholder="Type the question here…">
+                    </div>
+                    <div class="col-md-3">
+                        <input type="number" class="form-control" id="offQMarks${n}" placeholder="Marks" min="1" value="1">
+                    </div>
+                    <div class="col-12">
+                        <input type="text" class="form-control form-control-sm" id="offQAns${n}" placeholder="Answer key (for your reference — not shown on printout)">
+                    </div>
+                </div>
+            </div>
+        </div>
+        ${n>1 ? `<button class="remove-q-btn" onclick="removeBlock('offQ${n}')"><i class="bi bi-trash"></i> Remove</button>` : ''}
+    `;
+    container.appendChild(div);
+    div.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function removeBlock(id){ document.getElementById(id)?.remove(); }
+
+// ─── Collect questions ───────────────────────────────────
+function collectMcqQuestions(){
+    const qs = [];
+    document.querySelectorAll('#mcqQuestionsContainer .question-block').forEach((blk,idx)=>{
+        const qid   = blk.id.replace('mcqQ','');
+        const qtext = document.getElementById(`mcqQText${qid}`)?.value.trim() || '';
+        const opts  = ['A','B','C','D'].map((l,i)=> document.getElementById(`mcqOptText${qid}_${i}`)?.value.trim()||'');
+        const correctRadio = blk.querySelector(`input[name="mcqCorrect${qid}"]:checked`);
+        const correct = correctRadio ? parseInt(correctRadio.value) : -1;
+        if(qtext) qs.push({ q: qtext, options: opts, correct });
+    });
+    return qs;
+}
+
+function collectFillQuestions(){
+    const qs = [];
+    document.querySelectorAll('#fillQuestionsContainer .fill-block').forEach((blk,idx)=>{
+        const qid = blk.id.replace('fillQ','');
+        const sentence = document.getElementById(`fillSentence${qid}`)?.value.trim()||'';
+        const answer   = document.getElementById(`fillAnswer${qid}`)?.value.trim()||'';
+        if(sentence) qs.push({ sentence, answer });
+    });
+    return qs;
+}
+
+function collectOfflineQuestions(){
+    const qs = [];
+    document.querySelectorAll('#offlineQuestionsContainer .fill-block').forEach((blk,idx)=>{
+        const qid   = blk.id.replace('offQ','');
+        const qtext = document.getElementById(`offQText${qid}`)?.value.trim()||'';
+        const marks = parseInt(document.getElementById(`offQMarks${qid}`)?.value)||1;
+        const ans   = document.getElementById(`offQAns${qid}`)?.value.trim()||'';
+        if(qtext) qs.push({ q: qtext, marks, answer: ans });
+    });
+    return qs;
+}
+
+// ─── Save paper to backend ──────────────────────────────
+function savePaper(){
+    const title   = document.getElementById('bTitle').value.trim();
+    const subject = document.getElementById('bSubject').value;
+    const cls     = document.getElementById('bClass').value;
+    if(!title||!subject||!cls){ showToast('Title, Subject and Class are required.','error'); return; }
+
+    let questions = [];
+    let fileUrl   = '';
+
+    if(selectedType==='mcq'){
+        questions = collectMcqQuestions();
+        if(!questions.length){ showToast('Add at least 1 MCQ question.','error'); return; }
+    } else if(selectedType==='fill'){
+        questions = collectFillQuestions();
+        if(!questions.length){ showToast('Add at least 1 sentence.','error'); return; }
+    } else if(selectedType==='pdf'){
+        fileUrl = document.getElementById('pdfUrlInput').value.trim();
+        if(!fileUrl){ showToast('Please paste a PDF/file link.','error'); return; }
+    } else if(selectedType==='offline'){
+        questions = collectOfflineQuestions();
+        if(!questions.length){ showToast('Add at least 1 question.','error'); return; }
+    }
+
+    const payload = {
+        title, subject, classGrade: cls,
+        type: selectedType,
+        maxMarks:     document.getElementById('bMaxMarks').value || '',
+        duration:     document.getElementById('bDuration').value.trim(),
+        topic:        document.getElementById('bTopic').value.trim(),
+        createdBy:    document.getElementById('bCreatedBy').value.trim(),
+        testDate:     document.getElementById('bDate').value,
+        instructions: document.getElementById('bInstructions').value.trim(),
+        questions, fileUrl,
+    };
+
+    const btn = document.querySelector('#builderStep3 .btn-success');
+    btn.disabled=true;
+    btn.innerHTML='<span class="spinner-border spinner-border-sm me-2"></span>Saving…';
+
+    fetch(`${API}/api/test-papers`, {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+    })
+    .then(r=>r.json())
+    .then(res=>{
+        if(res.status==='success'){
+            document.getElementById('successTitle').textContent='Test Paper Saved!';
+            document.getElementById('successMsg').textContent=`"${title}" has been saved to the repository.`;
+            document.getElementById('successActions').innerHTML=`
+                <button class="btn btn-outline-secondary" onclick="closeOverlay('successOverlay');showView('mainView');loadPapers()">View Papers</button>
+                <button class="btn btn-primary" onclick="closeOverlay('successOverlay');resetBuilder()">Create Another</button>`;
+            openOverlay('successOverlay');
+            loadPapers();
+        } else {
+            showToast('Error: '+(res.message||'Unknown'),'error');
+        }
+    })
+    .catch(()=>showToast('Server error. Is server.py running?','error'))
+    .finally(()=>{ btn.disabled=false; btn.innerHTML='<i class="bi bi-cloud-check me-1"></i>Save Test Paper'; });
+}
+
+// ══════════════════════════════════════════════════════════
+//  PAPERS REPOSITORY
+// ══════════════════════════════════════════════════════════
+function loadPapers(){
+    fetch(`${API}/api/test-papers`)
+        .then(r=>r.json())
+        .then(data=>{
+            allPapers=data;
+            renderPapers(data);
+            updatePaperStats(data);
+            populatePaperSubjectFilter(data);
+        })
+        .catch(()=>{
+            document.getElementById('papersGrid').innerHTML=`
+                <div class="col-12 text-center py-5 text-danger">
+                    <i class="bi bi-exclamation-triangle-fill fs-1 d-block mb-2"></i>
+                    <h5>Cannot connect to server. Is server.py running?</h5>
+                </div>`;
+        });
+}
+
+function updatePaperStats(papers){
+    document.getElementById('pStatTotal').textContent = papers.length;
+    document.getElementById('pStatMcq').textContent   = papers.filter(p=>p.type==='mcq').length;
+    document.getElementById('pStatFill').textContent  = papers.filter(p=>p.type==='fill').length;
+    document.getElementById('pStatPdf').textContent   = papers.filter(p=>p.type==='pdf'||p.type==='offline').length;
+}
+
+function populatePaperSubjectFilter(papers){
+    const subjects = [...new Set(papers.map(p=>p.subject).filter(Boolean))].sort();
+    const sel = document.getElementById('paperSubjectFilter');
+    sel.innerHTML='<option value="">All Subjects</option>';
+    subjects.forEach(s=>{ const o=document.createElement('option'); o.value=s; o.textContent=s; sel.appendChild(o); });
+}
+
+function filterPapers(){
+    const q   = document.getElementById('paperSearch').value.toLowerCase();
+    const typ = document.getElementById('paperTypeFilter').value;
+    const sub = document.getElementById('paperSubjectFilter').value;
+    const filtered = allPapers.filter(p=>
+        (!q   || p.title.toLowerCase().includes(q) || (p.subject||'').toLowerCase().includes(q) || (p.classGrade||'').toLowerCase().includes(q)) &&
+        (!typ || p.type===typ) &&
+        (!sub || p.subject===sub)
+    );
+    renderPapers(filtered);
+}
+
+const typeLabels = { mcq:'MCQ Online', fill:'Fill in Blanks', pdf:'PDF Upload', offline:'Offline / Printable' };
+const typeBadge  = { mcq:'badge-mcq', fill:'badge-fill', pdf:'badge-pdf', offline:'badge-offline' };
+const typeIcons  = { mcq:'bi-check2-square', fill:'bi-card-text', pdf:'bi-file-earmark-pdf', offline:'bi-printer' };
+
+function renderPapers(papers){
+    const grid = document.getElementById('papersGrid');
+    if(!papers.length){
+        grid.innerHTML=`<div class="col-12 text-center py-5 text-muted">
+            <i class="bi bi-file-earmark-text fs-1 d-block mb-3"></i>
+            <h5>No test papers yet.</h5>
+            <p>Click "Create Test Paper" to build your first one.</p>
+        </div>`;
+        return;
+    }
+    grid.innerHTML='';
+    papers.forEach(p=>{
+        const qCount = (p.questions||[]).length;
+        const col = document.createElement('div');
+        col.className='col-sm-6 col-md-4 col-xl-3';
+        col.innerHTML=`
+            <div class="paper-card d-flex flex-column h-100">
+                <div class="d-flex align-items-start gap-3 mb-3">
+                    <div style="width:44px;height:44px;border-radius:10px;background:#f0f4ff;color:#0d6efd;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;">
+                        <i class="bi ${typeIcons[p.type]||'bi-file'}"></i>
+                    </div>
+                    <div style="overflow:hidden;">
+                        <div class="fw-bold text-truncate" title="${p.title}" style="font-size:14px;">${p.title}</div>
+                        <div class="text-muted" style="font-size:12px;">${p.subject||'—'} · ${p.classGrade||'All'}</div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-1 mb-3">
+                    <span class="paper-type-badge ${typeBadge[p.type]||''}">${typeLabels[p.type]||p.type}</span>
+                    ${p.maxMarks ? `<span class="paper-type-badge" style="background:#f0f4ff;color:#0d6efd;">${p.maxMarks} marks</span>` : ''}
+                    ${p.duration ? `<span class="paper-type-badge" style="background:#f0fdf4;color:#166534;">${p.duration}</span>` : ''}
+                </div>
+                <div class="text-muted mb-3 flex-grow-1" style="font-size:12px;">
+                    ${p.type==='pdf' ? `<i class="bi bi-link me-1"></i>PDF linked` : `<i class="bi bi-question-circle me-1"></i>${qCount} question${qCount!==1?'s':''}`}
+                    ${p.topic ? ` · <i class="bi bi-tag me-1"></i>${p.topic}` : ''}
+                    <br><i class="bi bi-person me-1"></i>${p.createdBy||'N/A'} · <i class="bi bi-calendar me-1"></i>${p.testDate||'N/A'}
+                </div>
+                <div class="d-flex gap-2 border-top pt-2 mt-auto">
+                    <button class="btn btn-sm btn-primary flex-grow-1" onclick="openPreview('${p.id}')">
+                        <i class="bi bi-eye me-1"></i>View / Print
+                    </button>
+                    ${p.type==='pdf' && p.fileUrl ? `<a href="${p.fileUrl}" target="_blank" class="btn btn-sm btn-outline-danger" title="Open PDF"><i class="bi bi-file-earmark-pdf"></i></a>` : ''}
+                    <button class="btn btn-sm btn-outline-danger" onclick="openDeletePaper('${p.id}','${p.title.replace(/'/g,"\\'")}')">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            </div>`;
+        grid.appendChild(col);
+    });
+}
+
+// ─── Paper Preview ──────────────────────────────────────
+function openPreview(paperId){
+    const paper = allPapers.find(p=>p.id===paperId);
+    if(!paper) return;
+    currentPreviewId = paperId;
+
+    // Header
+    document.getElementById('previewHeader').innerHTML=`
+        <div class="text-center border-bottom pb-3 mb-4">
+            <h3 class="fw-bold">${paper.title}</h3>
+            <p class="text-muted mb-1">${paper.subject} · ${paper.classGrade||'All Classes'} · ${paper.testDate||''}</p>
+            <div class="d-flex justify-content-center gap-3 mt-2">
+                ${paper.maxMarks ? `<span class="badge bg-primary">Max Marks: ${paper.maxMarks}</span>` : ''}
+                ${paper.duration ? `<span class="badge bg-success">Time: ${paper.duration}</span>` : ''}
+                ${paper.topic    ? `<span class="badge bg-warning text-dark">Topic: ${paper.topic}</span>` : ''}
+            </div>
+            ${paper.instructions ? `<p class="mt-3 text-muted small"><strong>Instructions:</strong> ${paper.instructions}</p>` : ''}
+            <p class="text-muted small mb-0">Created by: ${paper.createdBy||'N/A'}</p>
+        </div>
+        <div class="row g-3">
+            <div class="col-md-4 text-center"><div class="fw-bold fs-4 text-primary">${(paper.questions||[]).length}</div><div class="text-muted small">Questions</div></div>
+            <div class="col-md-4 text-center"><div class="fw-bold fs-4 text-success">${paper.maxMarks||'—'}</div><div class="text-muted small">Total Marks</div></div>
+            <div class="col-md-4 text-center"><div class="fw-bold fs-4 text-warning">${typeLabels[paper.type]||paper.type}</div><div class="text-muted small">Type</div></div>
+        </div>`;
+
+    // Questions
+    const qArea = document.getElementById('previewQuestions');
+    if(paper.type==='pdf'){
+        qArea.innerHTML=`
+            <div class="text-center py-4">
+                <i class="bi bi-file-earmark-pdf text-danger" style="font-size:64px;"></i>
+                <h5 class="mt-3 fw-bold">PDF Test Paper</h5>
+                <p class="text-muted">This paper is stored as an external PDF link.</p>
+                <a href="${paper.fileUrl}" target="_blank" class="btn btn-danger btn-lg mt-2">
+                    <i class="bi bi-box-arrow-up-right me-2"></i>Open PDF Paper
+                </a>
+            </div>`;
+    } else if(paper.type==='mcq'){
+        qArea.innerHTML = `<h5 class="mb-4"><i class="bi bi-check2-square text-success me-2"></i>MCQ Questions</h5>` +
+            (paper.questions||[]).map((q,i)=>`
+            <div class="question-block mb-3">
+                <div class="d-flex gap-3 mb-3">
+                    <div class="q-num">${i+1}</div>
+                    <strong>${q.q}</strong>
+                </div>
+                <div class="row g-2">
+                    ${(q.options||[]).map((opt,oi)=>`
+                    <div class="col-md-6">
+                        <div class="d-flex gap-2 align-items-center p-2 rounded ${oi===q.correct ? 'bg-success bg-opacity-10 border border-success' : 'bg-light'}">
+                            <span class="fw-bold text-${oi===q.correct?'success':'secondary'}">${['A','B','C','D'][oi]}</span>
+                            <span>${opt}</span>
+                            ${oi===q.correct ? '<i class="bi bi-check-circle-fill text-success ms-auto"></i>' : ''}
+                        </div>
+                    </div>`).join('')}
+                </div>
+            </div>`).join('');
+    } else if(paper.type==='fill'){
+        qArea.innerHTML = `<h5 class="mb-4"><i class="bi bi-card-text text-warning me-2"></i>Fill in the Blanks</h5>` +
+            (paper.questions||[]).map((q,i)=>`
+            <div class="fill-block mb-3">
+                <div class="d-flex gap-3 align-items-start">
+                    <div class="q-num">${i+1}</div>
+                    <div>
+                        <p class="mb-1 fw-semibold">${q.sentence.replace(/___/g,'<span style="border-bottom:2px solid #0d6efd;display:inline-block;width:80px;">&nbsp;</span>')}</p>
+                        <p class="text-success small mb-0"><i class="bi bi-check2 me-1"></i><strong>Answer:</strong> ${q.answer}</p>
+                    </div>
+                </div>
+            </div>`).join('');
+    } else if(paper.type==='offline'){
+        qArea.innerHTML = `<h5 class="mb-4"><i class="bi bi-printer me-2" style="color:#6f42c1;"></i>Questions</h5>` +
+            (paper.questions||[]).map((q,i)=>`
+            <div class="mb-3 pb-3 border-bottom">
+                <div class="d-flex justify-content-between">
+                    <p class="fw-semibold mb-1">Q${i+1}. ${q.q}</p>
+                    <span class="text-muted small">[${q.marks} mark${q.marks!==1?'s':''}]</span>
+                </div>
+                <div style="border-bottom:1px dashed #dee2e6;margin-top:8px;margin-bottom:4px;"></div>
+                <div style="border-bottom:1px dashed #dee2e6;margin-top:20px;margin-bottom:4px;"></div>
+                ${q.answer ? `<p class="text-success small mt-1 no-print"><i class="bi bi-key me-1"></i>Ans: ${q.answer}</p>` : ''}
+            </div>`).join('');
+    }
+
+    document.getElementById('previewDeleteBtn').onclick = ()=>openDeletePaper(paperId, paper.title);
+    showView('previewView');
+}
+
+function printPaperFromPreview(){
+    // Build print area from current preview
+    const header = document.getElementById('previewHeader').innerHTML;
+    const qs     = document.getElementById('previewQuestions').innerHTML;
+    const printArea = document.getElementById('printArea');
+    printArea.innerHTML=`<div style="font-family:Arial,sans-serif;max-width:800px;margin:0 auto;padding:20px;">${header}${qs}</div>`;
+    printArea.style.display='block';
+    document.querySelector('.main').style.display='none';
+    document.querySelector('.sidebar').style.display='none';
+    window.print();
+    document.querySelector('.main').style.display='';
+    document.querySelector('.sidebar').style.display='';
+    printArea.style.display='none';
+}
+
+// ─── Delete paper ───────────────────────────────────────
+function openDeletePaper(id, title){
+    document.getElementById('deleteMsg').textContent=`Delete "${title}"? This cannot be undone.`;
+    document.getElementById('confirmDeleteBtn').onclick=()=>deletePaper(id,title);
+    openOverlay('deleteOverlay');
+}
+function deletePaper(id, title){
+    fetch(`${API}/api/test-papers/${id}`,{method:'DELETE'})
+        .then(r=>r.json())
+        .then(res=>{
+            closeOverlay('deleteOverlay');
+            if(res.status==='success'){
+                showToast(`🗑️ "${title}" deleted.`);
+                loadPapers();
+                showView('mainView');
+            } else showToast('Delete failed.','error');
+        })
+        .catch(()=>{ closeOverlay('deleteOverlay'); showToast('Server error.','error'); });
+}
+
+// ══════════════════════════════════════════════════════════
+//  SCORE RECORDS (existing logic)
+// ══════════════════════════════════════════════════════════
+function loadTests(){
+    fetch(`${API}/api/tests`)
+        .then(r=>r.json())
+        .then(data=>{
+            allTests=data;
+            renderScoresTable(data);
+            buildSummary(data);
+            buildStats(data);
+            populateSubjectFilter(data);
+        })
+        .catch(()=>{
+            document.getElementById('testsTableBody').innerHTML=
+                `<tr><td colspan="11" class="text-center text-danger py-4"><i class="bi bi-exclamation-triangle-fill me-2"></i>Server offline — run server.py</td></tr>`;
+        });
+}
+
+function buildStats(tests){
+    document.getElementById('statTotal').textContent=tests.length;
+    const studentSet=new Set(tests.map(t=>t.studentId||t.studentName));
+    document.getElementById('statStudents').textContent=studentSet.size;
+    const withPct=tests.filter(t=>t.totalMarks>0).map(t=>Math.round((t.marksObtained/t.totalMarks)*100));
+    const avg=withPct.length?Math.round(withPct.reduce((a,b)=>a+b,0)/withPct.length):0;
+    document.getElementById('statAvg').textContent=avg?`${avg}%`:'—';
+    const byStudent={};
+    tests.forEach(t=>{ const k=t.studentName||'Unknown'; if(!byStudent[k]){byStudent[k]={total:0,sum:0};} if(t.totalMarks>0){byStudent[k].total++;byStudent[k].sum+=Math.round((t.marksObtained/t.totalMarks)*100);}});
+    let top='—',topAvg=0;
+    Object.entries(byStudent).forEach(([n,d])=>{ if(d.total>0){const a=Math.round(d.sum/d.total);if(a>topAvg){topAvg=a;top=n.split(' ')[0];}}});
+    document.getElementById('statTop').textContent=top!=='—'?`${top} (${topAvg}%)`:'—';
+}
+
+function populateSubjectFilter(tests){
+    const subs=[...new Set(tests.map(t=>t.subject).filter(Boolean))].sort();
+    const sel=document.getElementById('subjectFilter');
+    sel.innerHTML='<option value="">All Subjects</option>';
+    subs.forEach(s=>{ const o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o); });
+}
+
+function renderScoresTable(tests){
+    const tbody=document.getElementById('testsTableBody');
+    if(!tests.length){ tbody.innerHTML=`<tr><td colspan="11" class="text-center py-4 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No test scores yet.</td></tr>`; return; }
+    const fmtCls={pdf:'fmt-pdf',mcq:'badge-mcq',fill:'badge-fill',oral:'bg-secondary',offline:'badge-offline',other:'bg-light text-dark border'};
+    tbody.innerHTML='';
+    tests.forEach((t,i)=>{
+        const pct=t.totalMarks>0?Math.round((t.marksObtained/t.totalMarks)*100):null;
+        const pass=pct!==null&&pct>=50;
+        const sb=pct===null?'<span class="score-badge score-avg">N/A</span>':pct>=80?`<span class="score-badge score-great">${pct}%</span>`:pct>=60?`<span class="score-badge score-good">${pct}%</span>`:pct>=40?`<span class="score-badge score-avg">${pct}%</span>`:`<span class="score-badge score-poor">${pct}%</span>`;
+        tbody.innerHTML+=`<tr>
+            <td class="text-muted">${i+1}</td>
+            <td><a href="#" class="fw-semibold text-decoration-none text-primary" onclick="openStudentPanel('${t.studentId||''}','${(t.studentName||'').replace(/'/g,"\\'")}');return false;">${t.studentName||'—'}</a></td>
+            <td>${t.studentClass||'—'}</td>
+            <td class="fw-semibold">${t.testTitle||'—'}</td>
+            <td><span class="badge bg-light text-dark border">${t.subject||'—'}</span></td>
+            <td class="fw-bold">${t.marksObtained}/${t.totalMarks}</td>
+            <td>${sb}</td>
+            <td><span class="badge ${pass?'bg-success':'bg-danger'}">${pct!==null?(pass?'Pass':'Fail'):'N/A'}</span></td>
+            <td>${t.testDate||'—'}</td>
+            <td>${t.volunteerName||'—'}</td>
+            <td><button class="btn btn-sm btn-outline-danger" onclick="openDeleteScore('${t.id}','${(t.testTitle||'').replace(/'/g,"\\'")}')"><i class="bi bi-trash"></i></button></td>
+        </tr>`;
+    });
+}
+
+function applyScoreFilters(){
+    const q=document.getElementById('scoreSearch').value.toLowerCase();
+    const sub=document.getElementById('subjectFilter').value;
+    const sts=document.getElementById('statusFilter').value;
+    const filtered=allTests.filter(t=>{
+        const pct=t.totalMarks>0?Math.round((t.marksObtained/t.totalMarks)*100):null;
+        const pass=pct!==null&&pct>=50;
+        return (!q||(t.studentName||'').toLowerCase().includes(q)||(t.testTitle||'').toLowerCase().includes(q)) &&
+               (!sub||t.subject===sub) &&
+               (!sts||(sts==='pass'?pass:!pass));
+    });
+    renderScoresTable(filtered);
+}
+
+function buildSummary(tests){
+    const byStudent={};
+    tests.forEach(t=>{ const key=t.studentId||t.studentName; if(!byStudent[key]){byStudent[key]={name:t.studentName,cls:t.studentClass,scores:[]};} if(t.totalMarks>0) byStudent[key].scores.push(Math.round((t.marksObtained/t.totalMarks)*100)); });
+    const tbody=document.getElementById('summaryTableBody');
+    const rows=Object.entries(byStudent);
+    if(!rows.length){ tbody.innerHTML=`<tr><td colspan="7" class="text-center py-4 text-muted">No data yet.</td></tr>`; return; }
+    tbody.innerHTML=rows.map(([key,d])=>{
+        const avg=d.scores.length?Math.round(d.scores.reduce((a,b)=>a+b,0)/d.scores.length):null;
+        const best=d.scores.length?Math.max(...d.scores):null;
+        const worst=d.scores.length?Math.min(...d.scores):null;
+        const ab=avg===null?'—':avg>=80?`<span class="score-badge score-great">${avg}%</span>`:avg>=60?`<span class="score-badge score-good">${avg}%</span>`:avg>=40?`<span class="score-badge score-avg">${avg}%</span>`:`<span class="score-badge score-poor">${avg}%</span>`;
+        return `<tr>
+            <td><a href="#" class="fw-semibold text-decoration-none text-primary" onclick="openStudentPanel('${key}','${(d.name||'').replace(/'/g,"\\'")}');return false;">${d.name||'Unknown'}</a></td>
+            <td>${d.cls||'—'}</td>
+            <td><span class="badge bg-primary bg-opacity-10 text-primary fw-bold">${tests.filter(t=>(t.studentId||t.studentName)===key).length}</span></td>
+            <td>${ab}</td>
+            <td>${best!==null?`<strong class="text-success">${best}%</strong>`:'—'}</td>
+            <td>${worst!==null?`<strong class="${worst<50?'text-danger':'text-warning'}">${worst}%</strong>`:'—'}</td>
+            <td><button class="btn btn-sm btn-outline-primary" onclick="openStudentPanel('${key}','${(d.name||'').replace(/'/g,"\\'")}')"><i class="bi bi-eye"></i> View</button></td>
+        </tr>`;
+    }).join('');
+}
+
+// ─── Student panel ──────────────────────────────────────
+function openStudentPanel(studentId, studentName){
+    document.getElementById('spAvatar').textContent=studentName.charAt(0).toUpperCase();
+    document.getElementById('spName').textContent=studentName;
+    const studentObj=allStudents.find(s=>s.id===studentId);
+    document.getElementById('spClass').textContent=studentObj?.class||'—';
+    const scores=allTests.filter(t=>t.studentId===studentId||t.studentName===studentName);
+    document.getElementById('spTotal').textContent=scores.length;
+    const withPct=scores.filter(t=>t.totalMarks>0).map(t=>Math.round((t.marksObtained/t.totalMarks)*100));
+    const avg=withPct.length?Math.round(withPct.reduce((a,b)=>a+b,0)/withPct.length):null;
+    document.getElementById('spAvg').textContent=avg!==null?`${avg}%`:'—';
+    const list=document.getElementById('spScoresList');
+    if(!scores.length){ list.innerHTML='<div class="text-center py-4 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No test scores yet.</div>'; }
+    else {
+        list.innerHTML=scores.map(t=>{
+            const pct=t.totalMarks>0?Math.round((t.marksObtained/t.totalMarks)*100):null;
+            const pass=pct!==null&&pct>=50;
+            return `<div class="student-score-row">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="test-title"><i class="bi bi-file-earmark-check text-primary me-2"></i>${t.testTitle||'Untitled'}</div>
+                        <div class="test-meta"><i class="bi bi-book me-1"></i>${t.subject||'—'} &nbsp;|&nbsp; <i class="bi bi-calendar me-1"></i>${t.testDate||'—'} &nbsp;|&nbsp; <i class="bi bi-person me-1"></i>${t.volunteerName||'—'}</div>
+                        ${t.remarks?`<div class="test-meta mt-1"><i class="bi bi-chat-left-dots me-1 text-muted"></i>${t.remarks}</div>`:''}
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold fs-5 ${pct===null?'text-secondary':pct>=50?'text-success':'text-danger'}">${t.marksObtained}/${t.totalMarks}</div>
+                        <span class="badge ${pass?'bg-success':'bg-danger'}">${pct!==null?pct+'%':'N/A'} — ${pass?'Pass':'Fail'}</span>
+                    </div>
+                </div>
+            </div>`;
+        }).join('');
+    }
+    showView('studentScoresPanel');
+}
+
+function closeStudentPanel(){ showView('mainView'); }
+
+// ─── Log Score ───────────────────────────────────────────
+document.getElementById('lsDate').valueAsDate=new Date();
+function calcPercent(){
+    const obt=parseFloat(document.getElementById('lsObtained').value);
+    const tot=parseFloat(document.getElementById('lsTotal').value);
+    if(!obt||!tot||tot===0){ document.getElementById('lsPctDisplay').textContent='— %'; document.getElementById('lsStatusDisplay').textContent='—'; document.getElementById('lsStatusCard').style.background='#f9fafb'; return; }
+    const pct=Math.round((obt/tot)*100);
+    document.getElementById('lsPctDisplay').textContent=`${pct}%`;
+    const pass=pct>=50;
+    document.getElementById('lsStatusDisplay').textContent=pass?'✅ Pass':'❌ Fail';
+    document.getElementById('lsStatusCard').style.background=pass?'#d1fae5':'#fee2e2';
+    document.getElementById('lsStatusDisplay').style.color=pass?'#065f46':'#991b1b';
+}
+
+function loadStudentDropdown(){
+    fetch(`${API}/api/students`).then(r=>r.json()).then(data=>{
+        allStudents=data;
+        const sel=document.getElementById('lsStudent');
+        sel.innerHTML='<option value="">Select a student…</option>';
+        data.forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent=`${s.name} (${s.class||'N/A'})`; o.dataset.name=s.name; o.dataset.class=s.class||''; sel.appendChild(o); });
+    }).catch(()=>{ document.getElementById('lsStudent').innerHTML='<option value="">⚠ Server offline</option>'; });
+}
+
+function onStudentSelect(){ document.getElementById('lsStudentId').value=document.getElementById('lsStudent').value; }
+
+function logScore(){
+    const sel=document.getElementById('lsStudent');
+    const studentId=sel.value;
+    const studentName=sel.options[sel.selectedIndex]?.dataset?.name||'';
+    const studentClass=sel.options[sel.selectedIndex]?.dataset?.class||'';
+    const testTitle=document.getElementById('lsTitle').value.trim();
+    const subject=document.getElementById('lsSubject').value;
+    const testDate=document.getElementById('lsDate').value;
+    const format=document.getElementById('lsFormat').value;
+    const obtained=parseFloat(document.getElementById('lsObtained').value);
+    const total=parseFloat(document.getElementById('lsTotal').value);
+    const volunteer=document.getElementById('lsVolunteer').value.trim();
+    const topic=document.getElementById('lsTopic').value.trim();
+    const remarks=document.getElementById('lsRemarks').value.trim();
+    if(!studentId||!testTitle||!subject||!testDate||isNaN(obtained)||isNaN(total)||total<=0){ showToast('Please fill all required fields.','error'); return; }
+    if(obtained>total){ showToast('Marks obtained cannot exceed total marks.','error'); return; }
+    const payload={studentId,studentName,studentClass,testTitle,subject,testDate,format,marksObtained:obtained,totalMarks:total,volunteerName:volunteer,topicTested:topic,remarks};
+    fetch(`${API}/api/tests`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .then(r=>r.json())
+    .then(res=>{
+        if(res.status==='success'){
+            bootstrap.Modal.getInstance(document.getElementById('logScoreModal')).hide();
+            showToast(`✅ Score logged for ${studentName}!`);
+            loadTests();
+            switchTab('scores');
+        } else showToast('Error: '+(res.message||'Unknown'),'error');
+    })
+    .catch(()=>showToast('Server error. Is server.py running?','error'));
+}
+
+// ─── Delete score ────────────────────────────────────────
+function openDeleteScore(id, title){
+    document.getElementById('deleteMsg').textContent=`Delete score for "${title}"?`;
+    document.getElementById('confirmDeleteBtn').onclick=()=>deleteScore(id,title);
+    openOverlay('deleteOverlay');
+}
+function deleteScore(id, title){
+    fetch(`${API}/api/tests/${id}`,{method:'DELETE'}).then(r=>r.json()).then(res=>{
+        closeOverlay('deleteOverlay');
+        if(res.status==='success'){ showToast(`🗑️ Deleted.`); loadTests(); }
+        else showToast('Delete failed.','error');
+    }).catch(()=>{ closeOverlay('deleteOverlay'); showToast('Server error.','error'); });
+}
+
+// ─── Export CSV ──────────────────────────────────────────
+function exportCSV(){
+    const rows=[['Student','Class','Test Title','Subject','Obtained','Total','%','Status','Date','Volunteer']];
+    allTests.forEach(t=>{ const pct=t.totalMarks>0?Math.round((t.marksObtained/t.totalMarks)*100):'N/A'; const s=typeof pct==='number'?(pct>=50?'Pass':'Fail'):'N/A'; rows.push([t.studentName,t.studentClass,t.testTitle,t.subject,t.marksObtained,t.totalMarks,pct,s,t.testDate,t.volunteerName||'']); });
+    const csv=rows.map(r=>r.join(',')).join('\n');
+    const a=document.createElement('a'); a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv); a.download=`nss-tests-${new Date().toISOString().split('T')[0]}.csv`; a.click();
+    showToast('Exported!');
+}
+
+// ─── Print from builder ──────────────────────────────────
+function printPaper(){
+    const qs=collectOfflineQuestions();
+    const title=document.getElementById('bTitle').value||'Test Paper';
+    const subject=document.getElementById('bSubject').value;
+    const cls=document.getElementById('bClass').value;
+    const duration=document.getElementById('bDuration').value;
+    const maxMarks=document.getElementById('bMaxMarks').value;
+    const instructions=document.getElementById('bInstructions').value;
+    const printArea=document.getElementById('printArea');
+    printArea.innerHTML=`
+        <div style="font-family:Arial,sans-serif;max-width:780px;margin:0 auto;padding:24px;">
+            <div style="text-align:center;border-bottom:2px solid #000;padding-bottom:12px;margin-bottom:20px;">
+                <h2 style="margin:0;">${title}</h2>
+                <p style="margin:4px 0 0;">${subject} | ${cls} | ${duration?'Time: '+duration+' |':''} Max Marks: ${maxMarks||'—'}</p>
+                ${instructions?`<p style="font-style:italic;margin:4px 0 0;">Instructions: ${instructions}</p>`:''}
+            </div>
+            <table style="width:100%;border-collapse:collapse;margin-bottom:12px;font-size:13px;">
+                <tr>
+                    <td style="border:1px solid #aaa;padding:6px;">Name: ___________________________</td>
+                    <td style="border:1px solid #aaa;padding:6px;">Roll No.: ____________</td>
+                    <td style="border:1px solid #aaa;padding:6px;">Marks Obtained: _______/${maxMarks||'—'}</td>
+                </tr>
+            </table>
+            ${qs.map((q,i)=>`
+            <div style="margin-bottom:20px;">
+                <p style="font-weight:bold;margin:0 0 8px;">Q${i+1}. ${q.q} <span style="float:right;">[${q.marks} mark${q.marks!==1?'s':''}]</span></p>
+                <div style="border-bottom:1px dashed #aaa;margin-bottom:6px;margin-top:10px;"></div>
+                <div style="border-bottom:1px dashed #aaa;margin-bottom:6px;margin-top:20px;"></div>
+            </div>`).join('')}
+        </div>`;
+    printArea.style.display='block';
+    document.querySelector('.main').style.display='none';
+    document.querySelector('.sidebar').style.display='none';
+    window.print();
+    document.querySelector('.main').style.display='';
+    document.querySelector('.sidebar').style.display='';
+    printArea.style.display='none';
+}
+
+// ─── Boot ────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded',()=>{
+    loadStudentDropdown();
+    loadPapers();
+});
+</script>
+</body>
+</html>

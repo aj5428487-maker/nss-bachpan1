@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Tracking - NSS Bachpan Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background: #f5f7fb; overflow-x: hidden; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 260px; height: 100vh;
+            background: linear-gradient(180deg, #0d6efd 0%, #0a58ca 100%);
+            position: fixed; color: white;
+            display: flex; flex-direction: column;
+            box-shadow: 4px 0 15px rgba(13,110,253,.25);
+            overflow-y: auto; z-index: 100;
+        }
+        .sidebar-brand { padding: 24px 20px 16px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.15); }
+        .sidebar-brand .brand-icon { font-size: 36px; margin-bottom: 6px; }
+        .sidebar-brand h3 { font-size: 18px; font-weight: 700; margin: 0; }
+        .sidebar-brand small { opacity: .75; font-size: 11px; }
+        .sidebar nav { padding: 12px 0; flex: 1; }
+        .sidebar a {
+            display: flex; align-items: center; gap: 12px;
+            color: rgba(255,255,255,.85); text-decoration: none;
+            padding: 12px 22px; font-size: 14px; font-weight: 500;
+            transition: all .25s; border-left: 3px solid transparent;
+        }
+        .sidebar a i { font-size: 18px; width: 22px; text-align: center; }
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(255,255,255,.15); color: white;
+            border-left-color: white; padding-left: 28px;
+        }
+        .sidebar a.active { font-weight: 700; }
+        .sidebar-footer { padding: 16px 22px; border-top: 1px solid rgba(255,255,255,.15); font-size: 12px; opacity: .7; text-align: center; }
+
+        /* ── Main ── */
+        .main { margin-left: 260px; }
+        .topbar { background: white; padding: 15px 30px; box-shadow: 0 2px 10px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: space-between; }
+        .logout-btn { background: #e53935; color: white; border: none; padding: 9px 20px; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 600; transition: .3s; }
+        .logout-btn:hover { background: #c62828; transform: translateY(-2px); }
+
+        /* ── Section cards ── */
+        .section-card { background: white; border-radius: 15px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,.07); margin-bottom: 24px; }
+        .section-card h5 { font-weight: 700; color: #212529; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+
+        /* ── Summary stat cards ── */
+        .stat-card { border-radius: 14px; padding: 22px; color: white; position: relative; overflow: hidden; box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+        .stat-card::after { content:''; position:absolute; top:-20px; right:-20px; width:90px; height:90px; background:rgba(255,255,255,.1); border-radius:50%; }
+        .stat-card h2 { font-size: 36px; font-weight: 800; margin: 0; }
+        .stat-card p  { margin: 6px 0 0; opacity: .9; font-size: 13px; font-weight: 500; }
+        .stat-card .stat-icon { font-size: 28px; opacity: .35; position: absolute; right: 20px; top: 20px; }
+        .bg-grad-blue   { background: linear-gradient(135deg,#0d6efd,#4a9eff); }
+        .bg-grad-green  { background: linear-gradient(135deg,#198754,#28c76f); }
+        .bg-grad-orange { background: linear-gradient(135deg,#fd7e14,#ffb347); }
+        .bg-grad-red    { background: linear-gradient(135deg,#dc3545,#ff6b6b); }
+
+        /* ── Table ── */
+        table td, table th { vertical-align: middle; font-size: 13px; }
+        .view-btn { background: none; border: none; color: #0d6efd; font-weight: 600; cursor: pointer; font-size: 13px; padding: 0; }
+        .view-btn:hover { text-decoration: underline; }
+
+        /* ── Student Detail View ── */
+        #studentDetailView { display: none; }
+        .attendance-ring {
+            width: 130px; height: 130px; border-radius: 50%;
+            border: 10px solid #dee2e6; position: relative;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 12px;
+        }
+        .attendance-ring-fill {
+            position: absolute; inset: 0; border-radius: 50%;
+            border: 10px solid transparent;
+        }
+        .ring-text { font-size: 24px; font-weight: 800; color: #212529; }
+        .subject-chip { background: #e8f4ff; color: #0d6efd; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; margin: 2px; display: inline-block; }
+        .topic-tag { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 3px 8px; border-radius: 12px; font-size: 11px; margin: 2px; display: inline-block; }
+
+        /* ── Toast ── */
+        #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+        .toast-msg { background: white; border-radius: 12px; padding: 14px 20px; margin-bottom: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.15); display: flex; align-items: center; gap: 10px; animation: slideIn .3s ease; min-width: 280px; }
+        @keyframes slideIn { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
+        .toast-msg.success { border-left: 4px solid #28a745; }
+        .toast-msg.error   { border-left: 4px solid #dc3545; }
+
+        @keyframes shimmer { 0%{opacity:.4} 50%{opacity:1} 100%{opacity:.4} }
+        .loading { animation: shimmer 1.5s infinite; }
+    </style>
+</head>
+<body>
+
+<div id="toastContainer"></div>
+
+<!-- ══ SIDEBAR ══ -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+            <img src="photos/bachpan.jpeg" alt="Bachpan Logo" style="height: 54px; width: 54px; object-fit: cover; border-radius: 50%; background: white; padding: 3px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+        </div>
+        <h3>Bachpan</h3>
+        <small>Education Portal</small>
+    </div>
+    <nav id="sidebarNav">
+        <a href="index.html"           data-page="index.html">          <i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="students.html"        data-page="students.html">        <i class="bi bi-people"></i> Students</a>
+        <a href="volunteers.html"      data-page="volunteers.html">      <i class="bi bi-person-badge"></i> Volunteers</a>
+        <a href="attendance.html"      data-page="attendance.html">      <i class="bi bi-calendar-check"></i> Attendance</a>
+        <a href="study-materials.html" data-page="study-materials.html"> <i class="bi bi-book"></i> Study Material</a>
+        <a href="tests.html"           data-page="tests.html">           <i class="bi bi-file-earmark-text"></i> Tests</a>
+        <a href="reports.html"         data-page="reports.html">         <i class="bi bi-bar-chart"></i> Reports</a>
+        <a href="gallery.html"         data-page="gallery.html">         <i class="bi bi-images"></i> Gallery</a>
+    </nav>
+    <div class="sidebar-footer">© 2026 NSS Bachpan</div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+    <div class="topbar d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <img src="photos/logo.png" alt="NSS Logo" style="height: 46px; width: 46px; object-fit: contain;">
+            <div>
+                <h4 class="mb-0 fw-bold">Reports & Tracking</h4>
+                <small class="text-muted">Monitor student regularity, topics covered, and test performance</small>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-outline-primary btn-sm" onclick="exportCSV()">
+                <i class="bi bi-download me-1"></i>Export CSV
+            </button>
+            <button class="logout-btn" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4 mt-4 pb-5">
+
+        <!-- ══ WATCHLIST VIEW ══ -->
+        <div id="watchlistView">
+
+            <!-- Summary Stats -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-3">
+                    <div class="stat-card bg-grad-blue">
+                        <i class="bi bi-people-fill stat-icon"></i>
+                        <h2 id="statStudents" class="loading">—</h2>
+                        <p>Total Students</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card bg-grad-green">
+                        <i class="bi bi-calendar2-check stat-icon"></i>
+                        <h2 id="statTotalClasses" class="loading">—</h2>
+                        <p>Total Classes Logged</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card bg-grad-orange">
+                        <i class="bi bi-bookmark-check stat-icon"></i>
+                        <h2 id="statTopics" class="loading">—</h2>
+                        <p>Unique Topics Covered</p>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card bg-grad-red">
+                        <i class="bi bi-exclamation-triangle stat-icon"></i>
+                        <h2 id="statAtRisk" class="loading">—</h2>
+                        <p>Students At Risk (0 classes)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-8">
+                    <div class="section-card">
+                        <h5><i class="bi bi-graph-up-arrow text-primary me-2"></i>Weekly Attendance Trend (Last 7 Days)</h5>
+                        <canvas id="weekChart" height="110"></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="section-card h-100">
+                        <h5><i class="bi bi-pie-chart text-success me-2"></i>Teaching Mode Split</h5>
+                        <canvas id="modeChart" height="180"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter bar -->
+            <div class="section-card mb-4 py-3">
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-5">
+                        <input type="text" id="reportSearch" class="form-control" placeholder="🔍  Search student name…" oninput="applyFilters()">
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="classFilter" onchange="applyFilters()">
+                            <option value="">All Classes</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" id="statusFilter" onchange="applyFilters()">
+                            <option value="">All Status</option>
+                            <option value="active">Active (1+ classes)</option>
+                            <option value="at-risk">At Risk (0 classes)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student Watchlist Table -->
+            <div class="section-card">
+                <h5><i class="bi bi-table text-primary me-2"></i>Student Attendance Report</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Student Name</th>
+                                <th>Class</th>
+                                <th>Total Classes</th>
+                                <th>Last Attended</th>
+                                <th>Last Topic</th>
+                                <th>Last Volunteer</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportTableBody">
+                            <tr><td colspan="9" class="text-center py-4">
+                                <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading…
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Volunteer Leaderboard -->
+            <div class="section-card">
+                <h5><i class="bi bi-trophy text-warning me-2"></i>Volunteer Leaderboard</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr><th>Rank</th><th>Volunteer</th><th>Entry No.</th><th>Hostel</th><th>Classes Taught</th><th>Last Class</th></tr>
+                        </thead>
+                        <tbody id="volLeaderboard">
+                            <tr><td colspan="6" class="text-center py-4">
+                                <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading…
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══ STUDENT DETAIL VIEW ══ -->
+        <div id="studentDetailView">
+            <button class="btn btn-outline-secondary mb-4" onclick="closeStudentDetail()">
+                <i class="bi bi-arrow-left me-2"></i>Back to Reports
+            </button>
+
+            <!-- Profile Header -->
+            <div class="section-card d-flex align-items-center gap-4 mb-4">
+                <div id="sdAvatar" style="width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#0d6efd,#4a9eff);color:white;font-size:28px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">A</div>
+                <div class="flex-grow-1">
+                    <h4 class="fw-bold mb-1" id="sdName">—</h4>
+                    <p class="text-muted mb-1"><i class="bi bi-mortarboard me-1"></i>Class: <strong id="sdClass">—</strong></p>
+                    <p class="text-muted mb-1"><i class="bi bi-people me-1"></i>Parent: <strong id="sdParent">—</strong></p>
+                    <p class="text-muted mb-0"><i class="bi bi-telephone me-1"></i><span id="sdContact">—</span></p>
+                </div>
+                <div class="text-center px-4">
+                    <h2 class="fw-bold text-success mb-0" id="sdTotalClasses">0</h2>
+                    <small class="text-muted">Classes Attended</small>
+                </div>
+                <div class="text-center px-4">
+                    <h2 class="fw-bold text-primary mb-0" id="sdLastDate">—</h2>
+                    <small class="text-muted">Last Attended</small>
+                </div>
+            </div>
+
+            <!-- Detail Grid -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="section-card text-center">
+                        <h5><i class="bi bi-calendar-check text-primary me-2"></i>Attendance</h5>
+                        <div style="width:130px;height:130px;border-radius:50%;background:conic-gradient(#0d6efd var(--pct,0%),#dee2e6 0%);display:flex;align-items:center;justify-content:center;margin:12px auto;box-shadow:0 0 0 12px white inset;">
+                            <span id="sdAttPct" style="font-size:24px;font-weight:800;color:#212529;">0%</span>
+                        </div>
+                        <p id="sdAttNote" class="text-muted small mt-2">No attendance data.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="section-card">
+                        <h5><i class="bi bi-book text-success me-2"></i>Enrolled Subjects</h5>
+                        <div id="sdSubjects" class="mt-2">—</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="section-card">
+                        <h5><i class="bi bi-tags text-warning me-2"></i>Topics Covered</h5>
+                        <div id="sdTopics" class="mt-2">—</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Session History Table -->
+            <div class="section-card">
+                <h5><i class="bi bi-clock-history text-primary me-2"></i>Full Class History</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm">
+                        <thead class="table-light">
+                            <tr><th>Date</th><th>Day</th><th>Volunteer</th><th>Topic Covered</th><th>Mode</th><th>Timing</th><th>Test Score</th></tr>
+                        </thead>
+                        <tbody id="sdHistoryBody">
+                            <tr><td colspan="7" class="text-center py-3 text-muted">No sessions yet.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:') ? 'http://127.0.0.1:5000' : window.location.origin;
+let allStudents = [], allAttendance = [], allVolunteers = [];
+
+// ── Auth + Sidebar ────────────────────────────────────────
+if (localStorage.getItem('loggedIn') !== 'true') window.location.href = 'login.html';
+(function() {
+    const page = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sidebarNav a').forEach(a => {
+        if (a.getAttribute('data-page') === page) a.classList.add('active');
+    });
+})();
+function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+
+function showToast(msg, type = 'success') {
+    const icon = type === 'success'
+        ? '<i class="bi bi-check-circle-fill text-success fs-5"></i>'
+        : '<i class="bi bi-x-circle-fill text-danger fs-5"></i>';
+    const el = document.createElement('div');
+    el.className = `toast-msg ${type}`;
+    el.innerHTML = `${icon}<span>${msg}</span>`;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+}
+
+// ── Load all data ─────────────────────────────────────────
+async function loadAllData() {
+    try {
+        [allStudents, allAttendance, allVolunteers] = await Promise.all([
+            fetch(`${API}/api/students`).then(r => r.json()),
+            fetch(`${API}/api/attendance`).then(r => r.json()),
+            fetch(`${API}/api/volunteers`).then(r => r.json()),
+        ]);
+        buildStats();
+        buildCharts();
+        buildTable(allStudents);
+        buildLeaderboard();
+        populateClassFilter();
+    } catch(e) {
+        document.getElementById('reportTableBody').innerHTML =
+            `<tr><td colspan="9" class="text-center text-danger py-4"><i class="bi bi-exclamation-triangle-fill me-2"></i>Server offline — run server.py</td></tr>`;
+    }
+}
+
+// ── Stats ─────────────────────────────────────────────────
+function buildStats() {
+    const atRisk = allStudents.filter(s => (s.totalClasses || 0) === 0).length;
+    const topics = [...new Set(allAttendance.map(a => a.topicCovered).filter(Boolean))].length;
+
+    animateCount('statStudents',     allStudents.length);
+    animateCount('statTotalClasses', allAttendance.length);
+    animateCount('statTopics',       topics);
+    animateCount('statAtRisk',       atRisk);
+}
+function animateCount(id, target) {
+    const el = document.getElementById(id);
+    el.classList.remove('loading');
+    let n = 0, step = Math.max(1, Math.ceil(target/40));
+    const t = setInterval(() => { n = Math.min(n+step, target); el.textContent = n; if(n>=target) clearInterval(t); }, 30);
+}
+
+// ── Charts ────────────────────────────────────────────────
+function buildCharts() {
+    // Last 7 days bar chart
+    const days = [], counts = {};
+    for (let i = 6; i >= 0; i--) {
+        const d = new Date(); d.setDate(d.getDate() - i);
+        const label = d.toLocaleDateString('en-IN', { weekday:'short', day:'numeric' });
+        const key   = d.toISOString().split('T')[0];
+        days.push(label); counts[key] = 0;
+    }
+    allAttendance.forEach(a => { if (counts.hasOwnProperty(a.classDate)) counts[a.classDate]++; });
+
+    new Chart(document.getElementById('weekChart'), {
+        type: 'bar',
+        data: {
+            labels: days,
+            datasets: [{ label: 'Classes Conducted', data: Object.values(counts),
+                backgroundColor: 'rgba(13,110,253,.7)', borderRadius: 6 }]
+        },
+        options: { responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,ticks:{stepSize:1}}} }
+    });
+
+    // Mode pie chart
+    const online  = allAttendance.filter(a => a.teachMode === 'Online').length;
+    const offline = allAttendance.filter(a => a.teachMode !== 'Online').length;
+    new Chart(document.getElementById('modeChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Online', 'Offline'],
+            datasets: [{ data: [online, offline], backgroundColor: ['#06b6d4','#22c55e'], borderWidth: 0 }]
+        },
+        options: { responsive:true, plugins:{ legend:{ position:'bottom' } }, cutout:'65%' }
+    });
+}
+
+// ── Student Report Table ──────────────────────────────────
+function buildTable(students) {
+    const tbody = document.getElementById('reportTableBody');
+    if (!students.length) {
+        tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No students found.</td></tr>`;
+        return;
+    }
+    tbody.innerHTML = '';
+    students.forEach((s, i) => {
+        const total = s.totalClasses || 0;
+        let statusBadge;
+        if      (total === 0)  statusBadge = `<span class="badge bg-danger">At Risk</span>`;
+        else if (total <= 3)   statusBadge = `<span class="badge bg-warning text-dark">Irregular</span>`;
+        else                   statusBadge = `<span class="badge bg-success">Regular</span>`;
+
+        tbody.innerHTML += `
+            <tr>
+                <td class="text-muted">${i+1}</td>
+                <td class="fw-semibold">${s.name}</td>
+                <td>${s.class || '—'}</td>
+                <td><span class="badge bg-primary bg-opacity-10 text-primary fw-bold">${total}</span></td>
+                <td>${s.lastAttendance || '<span class="text-muted">Never</span>'}</td>
+                <td class="text-truncate" style="max-width:130px;" title="${s.lastTopic||''}">${s.lastTopic || '—'}</td>
+                <td>${s.lastVolunteer || '—'}</td>
+                <td>${statusBadge}</td>
+                <td><button class="view-btn" onclick="openStudentDetail('${s.id}')">View <i class="bi bi-arrow-right"></i></button></td>
+            </tr>`;
+    });
+}
+
+function populateClassFilter() {
+    const classes = [...new Set(allStudents.map(s => s.class).filter(Boolean))].sort();
+    const sel = document.getElementById('classFilter');
+    classes.forEach(c => { const o = document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); });
+}
+
+function applyFilters() {
+    const q   = document.getElementById('reportSearch').value.toLowerCase();
+    const cls = document.getElementById('classFilter').value;
+    const sts = document.getElementById('statusFilter').value;
+    let filtered = allStudents.filter(s =>
+        (!q   || s.name.toLowerCase().includes(q)) &&
+        (!cls || s.class === cls) &&
+        (!sts || (sts==='active' ? (s.totalClasses||0)>0 : (s.totalClasses||0)===0))
+    );
+    buildTable(filtered);
+}
+
+// ── Volunteer Leaderboard ────────────────────────────────
+function buildLeaderboard() {
+    const tbody = document.getElementById('volLeaderboard');
+    const sorted = [...allVolunteers].sort((a,b) => (b.totalClasses||0) - (a.totalClasses||0));
+    if (!sorted.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-3 text-muted">No volunteers yet.</td></tr>`;
+        return;
+    }
+    const medals = ['🥇','🥈','🥉'];
+    tbody.innerHTML = sorted.map((v, i) => `
+        <tr>
+            <td class="fw-bold">${medals[i] || (i+1)}</td>
+            <td class="fw-semibold">${v.name}</td>
+            <td>${v.entryNo || '—'}</td>
+            <td>${v.hostel || '—'}</td>
+            <td><span class="badge bg-primary">${v.totalClasses || 0} classes</span></td>
+            <td>${v.lastClass || '—'}</td>
+        </tr>`).join('');
+}
+
+// ── Student Detail View ──────────────────────────────────
+function openStudentDetail(studentId) {
+    const s = allStudents.find(x => x.id === studentId);
+    if (!s) return;
+
+    document.getElementById('sdAvatar').textContent   = s.name.charAt(0).toUpperCase();
+    document.getElementById('sdName').textContent     = s.name;
+    document.getElementById('sdClass').textContent    = s.class || '—';
+    document.getElementById('sdParent').textContent   = s.parentName || '—';
+    document.getElementById('sdContact').textContent  = s.studentContact || '—';
+    document.getElementById('sdTotalClasses').textContent = s.totalClasses || 0;
+    document.getElementById('sdLastDate').textContent = s.lastAttendance || 'Never';
+
+    // Attendance percentage (out of all attendance records for this student)
+    const sessions = allAttendance.filter(a => a.studentId === studentId || a.studentName === s.name);
+    const totalPossible = allAttendance.length > 0 ? allAttendance.length : 1;
+    const pct = Math.round((sessions.length / Math.max(totalPossible, sessions.length)) * 100);
+    const color = pct >= 75 ? '#22c55e' : pct >= 50 ? '#f59e0b' : '#ef4444';
+    document.getElementById('sdAttPct').textContent = `${pct}%`;
+    document.querySelector('[style*="conic-gradient"]').style.background =
+        `conic-gradient(${color} ${pct}%, #dee2e6 0%)`;
+    document.getElementById('sdAttNote').textContent =
+        sessions.length === 0 ? 'No attendance data.' :
+        `${sessions.length} session${sessions.length>1?'s':''} logged. ${pct >= 75 ? '✅ Great attendance!' : pct >= 50 ? '⚠️ Needs improvement.' : '❌ Very irregular.'}`;
+
+    // Subjects
+    const subjects = (s.subjects || '').split(',').filter(Boolean);
+    document.getElementById('sdSubjects').innerHTML = subjects.length
+        ? subjects.map(sub => `<span class="subject-chip">${sub.trim()}</span>`).join('')
+        : '<span class="text-muted">None recorded</span>';
+
+    // Topics from sessions
+    const topics = [...new Set(sessions.map(a => a.topicCovered).filter(Boolean))];
+    document.getElementById('sdTopics').innerHTML = topics.length
+        ? topics.map(t => `<span class="topic-tag">${t}</span>`).join('')
+        : '<span class="text-muted">No topics yet</span>';
+
+    // Session history table
+    const tbody = document.getElementById('sdHistoryBody');
+    if (!sessions.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center text-muted py-3">No classes attended yet.</td></tr>`;
+    } else {
+        tbody.innerHTML = sessions.map(a => `
+            <tr>
+                <td>${a.classDate}</td>
+                <td>${a.classDay || '—'}</td>
+                <td>${a.volunteerName}</td>
+                <td>${a.topicCovered}</td>
+                <td><span class="badge ${a.teachMode==='Online'?'bg-info text-dark':'bg-success text-white'}">${a.teachMode}</span></td>
+                <td>${a.inTime||'—'} – ${a.outTime||'—'}</td>
+                <td>${a.marksObtained ? `<strong class="text-success">${a.marksObtained}</strong>` : '<span class="text-muted">—</span>'}</td>
+            </tr>`).join('');
+    }
+
+    document.getElementById('watchlistView').style.display      = 'none';
+    document.getElementById('studentDetailView').style.display  = 'block';
+}
+
+function closeStudentDetail() {
+    document.getElementById('studentDetailView').style.display = 'none';
+    document.getElementById('watchlistView').style.display     = 'block';
+}
+
+// ── Export CSV ────────────────────────────────────────────
+function exportCSV() {
+    const rows = [['Name','Class','Total Classes','Last Attended','Last Topic','Last Volunteer','Status']];
+    allStudents.forEach(s => {
+        const tc = s.totalClasses || 0;
+        const status = tc === 0 ? 'At Risk' : tc <= 3 ? 'Irregular' : 'Regular';
+        rows.push([s.name, s.class||'', tc, s.lastAttendance||'Never', s.lastTopic||'', s.lastVolunteer||'', status]);
+    });
+    const csv = rows.map(r => r.join(',')).join('\n');
+    const a = document.createElement('a');
+    a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    a.download = `nss-report-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    showToast('Report exported as CSV!');
+}
+
+// ── Boot ──────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', loadAllData);
+</script>
+</body>
+</html>

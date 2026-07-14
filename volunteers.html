@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteers - NSS Bachpan Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        body { background: #f5f7fb; overflow-x: hidden; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 260px; height: 100vh;
+            background: linear-gradient(180deg, #0d6efd 0%, #0a58ca 100%);
+            position: fixed; color: white;
+            display: flex; flex-direction: column;
+            box-shadow: 4px 0 15px rgba(13,110,253,.25);
+            overflow-y: auto; z-index: 100;
+        }
+        .sidebar-brand { padding: 24px 20px 16px; text-align: center; border-bottom: 1px solid rgba(255,255,255,.15); }
+        .sidebar-brand .brand-icon { font-size: 36px; margin-bottom: 6px; }
+        .sidebar-brand h3 { font-size: 18px; font-weight: 700; margin: 0; }
+        .sidebar-brand small { opacity: .75; font-size: 11px; }
+        .sidebar nav { padding: 12px 0; flex: 1; }
+        .sidebar a {
+            display: flex; align-items: center; gap: 12px;
+            color: rgba(255,255,255,.85); text-decoration: none;
+            padding: 12px 22px; font-size: 14px; font-weight: 500;
+            transition: all .25s; border-left: 3px solid transparent;
+        }
+        .sidebar a i { font-size: 18px; width: 22px; text-align: center; }
+        .sidebar a:hover, .sidebar a.active {
+            background: rgba(255,255,255,.15); color: white;
+            border-left-color: white; padding-left: 28px;
+        }
+        .sidebar a.active { font-weight: 700; }
+        .sidebar-footer { padding: 16px 22px; border-top: 1px solid rgba(255,255,255,.15); font-size: 12px; opacity: .7; text-align: center; }
+
+        /* ── Main ── */
+        .main { margin-left: 260px; }
+        .topbar { background: white; padding: 15px 30px; box-shadow: 0 2px 10px rgba(0,0,0,.08); display: flex; align-items: center; justify-content: space-between; }
+        .logout-btn { background: #e53935; color: white; border: none; padding: 9px 20px; border-radius: 25px; cursor: pointer; font-size: 14px; font-weight: 600; transition: .3s; }
+        .logout-btn:hover { background: #c62828; transform: translateY(-2px); }
+
+        /* ── Cards ── */
+        .section-card { background: white; border-radius: 15px; padding: 24px; box-shadow: 0 4px 15px rgba(0,0,0,.07); margin-bottom: 24px; }
+        .section-card h5 { font-weight: 700; color: #212529; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid #f0f0f0; }
+
+        /* ── Volunteer card grid ── */
+        .vol-card {
+            background: white; border-radius: 14px; border: 2px solid #e9ecef;
+            padding: 20px; transition: all .25s; cursor: pointer; height: 100%;
+        }
+        .vol-card:hover { border-color: #0d6efd; transform: translateY(-4px); box-shadow: 0 8px 24px rgba(13,110,253,.12); }
+        .vol-avatar {
+            width: 56px; height: 56px; border-radius: 50%;
+            background: linear-gradient(135deg,#0d6efd,#4a9eff);
+            color: white; font-size: 22px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 12px; flex-shrink: 0;
+        }
+        .vol-name { font-weight: 700; font-size: 15px; color: #212529; margin-bottom: 4px; }
+        .vol-meta { font-size: 12px; color: #6c757d; margin-bottom: 2px; }
+        .classes-badge {
+            display: inline-block; background: #e8f4ff; color: #0d6efd;
+            font-size: 12px; font-weight: 700; padding: 4px 10px;
+            border-radius: 20px; margin-top: 8px;
+        }
+
+        /* ── Table ── */
+        table td, table th { vertical-align: middle; font-size: 13px; }
+        .tbl-action { white-space: nowrap; }
+
+        /* ── Session history ── */
+        .history-row { background: #f8f9ff; border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; border-left: 4px solid #0d6efd; }
+        .history-row .topic { font-weight: 600; color: #212529; font-size: 14px; }
+        .history-row .meta  { font-size: 12px; color: #6c757d; margin-top: 4px; }
+
+        /* ── Toast ── */
+        #toastContainer { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+        .toast-msg { background: white; border-radius: 12px; padding: 14px 20px; margin-bottom: 10px; box-shadow: 0 6px 20px rgba(0,0,0,.15); display: flex; align-items: center; gap: 10px; animation: slideIn .3s ease; min-width: 280px; }
+        @keyframes slideIn { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
+        .toast-msg.success { border-left: 4px solid #28a745; }
+        .toast-msg.error   { border-left: 4px solid #dc3545; }
+
+        /* ── Delete confirm ── */
+        #deleteOverlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: none; align-items: center; justify-content: center; z-index: 10000; }
+        .delete-box { background: white; border-radius: 16px; padding: 32px 28px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,.25); animation: popIn .25s ease; }
+        @keyframes popIn { from{transform:scale(.85);opacity:0} to{transform:scale(1);opacity:1} }
+    </style>
+</head>
+<body>
+
+<!-- ══ TOAST ══ -->
+<div id="toastContainer"></div>
+
+<!-- ══ DELETE OVERLAY ══ -->
+<div id="deleteOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); align-items:center; justify-content:center; z-index:10000;">
+    <div class="delete-box">
+        <div style="width:64px;height:64px;background:#ffe8e8;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:30px;color:#dc3545;">
+            <i class="bi bi-trash3-fill"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Delete Volunteer?</h5>
+        <p class="text-muted mb-4" id="deleteMsg">This cannot be undone.</p>
+        <div class="d-flex gap-3 justify-content-center">
+            <button class="btn btn-outline-secondary px-4" onclick="closeDeleteOverlay()">Cancel</button>
+            <button class="btn btn-danger px-4" id="confirmDeleteBtn">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ SIDEBAR ══ -->
+<div class="sidebar">
+    <div class="sidebar-brand">
+        <div class="d-flex justify-content-center align-items-center gap-2 mb-2">
+            <img src="photos/bachpan.jpeg" alt="Bachpan Logo" style="height: 54px; width: 54px; object-fit: cover; border-radius: 50%; background: white; padding: 3px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);">
+        </div>
+        <h3>Bachpan</h3>
+        <small>Education Portal</small>
+    </div>
+    <nav id="sidebarNav">
+        <a href="index.html"           data-page="index.html">          <i class="bi bi-speedometer2"></i> Dashboard</a>
+        <a href="students.html"        data-page="students.html">        <i class="bi bi-people"></i> Students</a>
+        <a href="volunteers.html"      data-page="volunteers.html">      <i class="bi bi-person-badge"></i> Volunteers</a>
+        <a href="attendance.html"      data-page="attendance.html">      <i class="bi bi-calendar-check"></i> Attendance</a>
+        <a href="study-materials.html" data-page="study-materials.html"> <i class="bi bi-book"></i> Study Material</a>
+        <a href="tests.html"           data-page="tests.html">           <i class="bi bi-file-earmark-text"></i> Tests</a>
+        <a href="reports.html"         data-page="reports.html">         <i class="bi bi-bar-chart"></i> Reports</a>
+        <a href="gallery.html"         data-page="gallery.html">         <i class="bi bi-images"></i> Gallery</a>
+    </nav>
+    <div class="sidebar-footer">© 2026 NSS Bachpan</div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main">
+    <div class="topbar d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-3">
+            <img src="photos/logo.png" alt="NSS Logo" style="height: 46px; width: 46px; object-fit: contain;">
+            <div>
+                <h4 class="mb-0 fw-bold">Volunteer Directory</h4>
+                <small class="text-muted">Manage volunteer profiles and teaching sessions</small>
+            </div>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addVolModal">
+                <i class="bi bi-plus-circle"></i> Add Volunteer
+            </button>
+            <button class="logout-btn" onclick="logout()"><i class="bi bi-box-arrow-right"></i> Logout</button>
+        </div>
+    </div>
+
+    <div class="container-fluid px-4 mt-4 pb-5">
+
+        <!-- ── DIRECTORY VIEW ── -->
+        <div id="directoryView">
+            <!-- Stats Row -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="section-card text-center py-3 mb-0" style="border-left:5px solid #0d6efd;">
+                        <h2 class="fw-bold text-primary mb-1" id="totalVolStat">—</h2>
+                        <p class="text-muted mb-0">Total Volunteers</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="section-card text-center py-3 mb-0" style="border-left:5px solid #198754;">
+                        <h2 class="fw-bold text-success mb-1" id="totalClassesStat">—</h2>
+                        <p class="text-muted mb-0">Total Classes Taught</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="section-card text-center py-3 mb-0" style="border-left:5px solid #fd7e14;">
+                        <h2 class="fw-bold text-warning mb-1" id="topVolStat">—</h2>
+                        <p class="text-muted mb-0">Top Volunteer (Classes)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search -->
+            <div class="section-card mb-4">
+                <div class="row g-2">
+                    <div class="col-md-8">
+                        <input type="text" id="searchBox" class="form-control" placeholder="🔍  Search by name, entry number, or hostel…" oninput="filterVolunteers()">
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-select" id="hostelFilter" onchange="filterVolunteers()">
+                            <option value="">All Hostels</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cards Grid -->
+            <div class="row g-3" id="volCardsContainer">
+                <div class="col-12 text-center py-5 text-muted">
+                    <div class="spinner-border text-primary mb-3"></div>
+                    <h5>Loading volunteers…</h5>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── PROFILE / DETAIL VIEW ── -->
+        <div id="detailView" style="display:none;">
+            <button class="btn btn-outline-secondary mb-4" onclick="showDirectory()">
+                <i class="bi bi-arrow-left me-2"></i>Back to Directory
+            </button>
+
+            <!-- Profile Header -->
+            <div class="section-card d-flex align-items-center gap-4 mb-4">
+                <div id="detailAvatar" class="vol-avatar" style="width:72px;height:72px;font-size:28px;">A</div>
+                <div class="flex-grow-1">
+                    <h4 class="fw-bold mb-1" id="detailName">—</h4>
+                    <p class="text-muted mb-1"><i class="bi bi-hash me-1"></i><span id="detailEntry">—</span></p>
+                    <p class="text-muted mb-1"><i class="bi bi-telephone me-1"></i><span id="detailPhone">—</span></p>
+                    <p class="text-muted mb-0"><i class="bi bi-building me-1"></i><span id="detailHostel">—</span></p>
+                </div>
+                <div class="text-center">
+                    <h2 class="fw-bold text-primary mb-0" id="detailClasses">0</h2>
+                    <small class="text-muted">Classes Taught</small>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-sm btn-outline-danger" id="deleteVolBtn">
+                        <i class="bi bi-trash"></i> Delete
+                    </button>
+                </div>
+            </div>
+
+            <!-- Session History -->
+            <div class="section-card">
+                <h5><i class="bi bi-clock-history text-primary me-2"></i>Teaching History</h5>
+                <div id="sessionHistory">
+                    <div class="text-center py-4 text-muted">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading sessions…
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ ADD VOLUNTEER MODAL ══ -->
+<div class="modal fade" id="addVolModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-md">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-person-plus me-2"></i>Register New Volunteer</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Full Name <span class="text-danger">*</span></label>
+                        <input type="text" id="addVolName" class="form-control" placeholder="e.g. Ankit Jangir">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Entry Number <span class="text-danger">*</span></label>
+                        <input type="text" id="addVolEntry" class="form-control" placeholder="e.g. 2024CS1050">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
+                        <input type="tel" id="addVolPhone" class="form-control" placeholder="10-digit number">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Hostel <span class="text-danger">*</span></label>
+                        <input type="text" id="addVolHostel" class="form-control" placeholder="e.g. Satpura">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Email (Optional)</label>
+                        <input type="email" id="addVolEmail" class="form-control" placeholder="volunteer@example.com">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" onclick="addVolunteer()">
+                    <i class="bi bi-cloud-upload me-1"></i>Save Volunteer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:') ? 'http://127.0.0.1:5000' : window.location.origin;
+let allVolunteers = [];
+let currentVolId  = null;
+
+// ── Auth + Sidebar ───────────────────────────────────────
+if (localStorage.getItem('loggedIn') !== 'true') window.location.href = 'login.html';
+(function() {
+    const page = window.location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#sidebarNav a').forEach(a => {
+        if (a.getAttribute('data-page') === page) a.classList.add('active');
+    });
+})();
+function logout() { localStorage.clear(); window.location.href = 'login.html'; }
+
+// ── Toast ────────────────────────────────────────────────
+function showToast(msg, type = 'success') {
+    const icon = type === 'success'
+        ? '<i class="bi bi-check-circle-fill text-success fs-5"></i>'
+        : '<i class="bi bi-x-circle-fill text-danger fs-5"></i>';
+    const el = document.createElement('div');
+    el.className = `toast-msg ${type}`;
+    el.innerHTML = `${icon}<span>${msg}</span>`;
+    document.getElementById('toastContainer').appendChild(el);
+    setTimeout(() => el.remove(), 4000);
+}
+
+// ── Load volunteers from backend ─────────────────────────
+function loadVolunteers() {
+    fetch(`${API}/api/volunteers`)
+        .then(r => r.json())
+        .then(data => {
+            allVolunteers = data;
+            renderCards(data);
+            updateStats(data);
+            populateHostelFilter(data);
+        })
+        .catch(() => {
+            document.getElementById('volCardsContainer').innerHTML =
+                `<div class="col-12 text-center py-5 text-danger">
+                    <i class="bi bi-exclamation-triangle-fill fs-1"></i>
+                    <h5 class="mt-3">Cannot connect to server. Is server.py running?</h5>
+                </div>`;
+        });
+}
+
+function updateStats(vols) {
+    document.getElementById('totalVolStat').textContent = vols.length;
+    const total = vols.reduce((s, v) => s + (v.totalClasses || 0), 0);
+    document.getElementById('totalClassesStat').textContent = total;
+    const top = vols.sort((a,b) => (b.totalClasses||0) - (a.totalClasses||0))[0];
+    document.getElementById('topVolStat').textContent = top ? `${top.name.split(' ')[0]} (${top.totalClasses||0})` : '—';
+}
+
+function populateHostelFilter(vols) {
+    const hostels = [...new Set(vols.map(v => v.hostel).filter(Boolean))].sort();
+    const sel = document.getElementById('hostelFilter');
+    sel.innerHTML = '<option value="">All Hostels</option>';
+    hostels.forEach(h => { const o = document.createElement('option'); o.value = h; o.textContent = h; sel.appendChild(o); });
+}
+
+function filterVolunteers() {
+    const q  = document.getElementById('searchBox').value.toLowerCase();
+    const hf = document.getElementById('hostelFilter').value;
+    const filtered = allVolunteers.filter(v =>
+        (!q  || v.name.toLowerCase().includes(q) || (v.entryNo||'').toLowerCase().includes(q) || (v.hostel||'').toLowerCase().includes(q)) &&
+        (!hf || v.hostel === hf)
+    );
+    renderCards(filtered);
+}
+
+function renderCards(vols) {
+    const container = document.getElementById('volCardsContainer');
+    if (!vols.length) {
+        container.innerHTML = `<div class="col-12 text-center py-5 text-muted">
+            <i class="bi bi-person-badge fs-1"></i><h5 class="mt-3">No volunteers found.</h5></div>`;
+        return;
+    }
+    container.innerHTML = '';
+    vols.forEach(v => {
+        const col = document.createElement('div');
+        col.className = 'col-sm-6 col-md-4 col-lg-3';
+        col.innerHTML = `
+            <div class="vol-card" onclick="showProfile('${v.id}')">
+                <div class="vol-avatar">${v.name.charAt(0).toUpperCase()}</div>
+                <div class="vol-name">${v.name}</div>
+                <div class="vol-meta"><i class="bi bi-hash"></i> ${v.entryNo || 'N/A'}</div>
+                <div class="vol-meta"><i class="bi bi-building"></i> ${v.hostel || 'N/A'}</div>
+                <div class="vol-meta"><i class="bi bi-telephone"></i> ${v.phone || 'N/A'}</div>
+                <span class="classes-badge"><i class="bi bi-book me-1"></i>${v.totalClasses || 0} Classes</span>
+            </div>`;
+        container.appendChild(col);
+    });
+}
+
+// ── Show volunteer profile + session history ─────────────
+function showProfile(id) {
+    const v = allVolunteers.find(x => x.id === id);
+    if (!v) return;
+    currentVolId = id;
+
+    document.getElementById('detailAvatar').textContent  = v.name.charAt(0).toUpperCase();
+    document.getElementById('detailName').textContent    = v.name;
+    document.getElementById('detailEntry').textContent   = v.entryNo   || 'N/A';
+    document.getElementById('detailPhone').textContent   = v.phone     || 'N/A';
+    document.getElementById('detailHostel').textContent  = v.hostel    || 'N/A';
+    document.getElementById('detailClasses').textContent = v.totalClasses || 0;
+
+    document.getElementById('deleteVolBtn').onclick = () => openDeleteOverlay(id, v.name);
+
+    document.getElementById('directoryView').style.display = 'none';
+    document.getElementById('detailView').style.display    = 'block';
+
+    // Load sessions from attendance records for this volunteer
+    loadVolSessions(v.entryNo, v.name);
+}
+
+function loadVolSessions(entryNo, name) {
+    const container = document.getElementById('sessionHistory');
+    container.innerHTML = '<div class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Loading sessions…</div>';
+
+    fetch(`${API}/api/attendance`)
+        .then(r => r.json())
+        .then(records => {
+            // Match by volunteer entry number OR name
+            const sessions = records.filter(r =>
+                r.volunteerEntry === entryNo || r.volunteerName === name
+            );
+
+            if (!sessions.length) {
+                container.innerHTML = '<div class="text-center py-4 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No classes logged yet.</div>';
+                return;
+            }
+
+            container.innerHTML = sessions.map(s => `
+                <div class="history-row">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="topic"><i class="bi bi-bookmark-check text-primary me-2"></i>${s.topicCovered}</div>
+                            <div class="meta">
+                                <i class="bi bi-person me-1"></i>${s.studentName} &nbsp;|&nbsp;
+                                <i class="bi bi-calendar me-1"></i>${s.classDate} (${s.classDay || ''}) &nbsp;|&nbsp;
+                                <i class="bi bi-clock me-1"></i>${s.inTime} – ${s.outTime}
+                            </div>
+                            ${s.marksObtained ? `<div class="meta mt-1"><i class="bi bi-journal-check me-1 text-success"></i>Test Score: <strong>${s.marksObtained}</strong></div>` : ''}
+                        </div>
+                        <span class="badge ${s.teachMode==='Online'?'bg-info text-dark':'bg-success text-white'}">${s.teachMode}</span>
+                    </div>
+                </div>`).join('');
+        })
+        .catch(() => {
+            container.innerHTML = '<div class="text-danger text-center py-3">Failed to load sessions.</div>';
+        });
+}
+
+function showDirectory() {
+    document.getElementById('detailView').style.display    = 'none';
+    document.getElementById('directoryView').style.display = 'block';
+}
+
+// ── Add volunteer ────────────────────────────────────────
+function addVolunteer() {
+    const name   = document.getElementById('addVolName').value.trim();
+    const entry  = document.getElementById('addVolEntry').value.trim();
+    const phone  = document.getElementById('addVolPhone').value.trim();
+    const hostel = document.getElementById('addVolHostel').value.trim();
+    const email  = document.getElementById('addVolEmail').value.trim();
+
+    if (!name || !entry || !phone || !hostel) {
+        showToast('Please fill in all required fields.', 'error'); return;
+    }
+
+    fetch(`${API}/api/volunteers`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, entryNo: entry, phone, hostel, email }),
+    })
+    .then(r => r.json())
+    .then(res => {
+        if (res.status === 'success') {
+            bootstrap.Modal.getInstance(document.getElementById('addVolModal')).hide();
+            document.getElementById('addVolName').value = '';
+            document.getElementById('addVolEntry').value = '';
+            document.getElementById('addVolPhone').value = '';
+            document.getElementById('addVolHostel').value = '';
+            document.getElementById('addVolEmail').value = '';
+            showToast(`✅ ${name} added successfully!`);
+            loadVolunteers();
+        } else {
+            showToast('Error: ' + (res.message || 'Unknown'), 'error');
+        }
+    })
+    .catch(() => showToast('Server error. Is server.py running?', 'error'));
+}
+
+// ── Delete volunteer ─────────────────────────────────────
+let _delVolId = null;
+function openDeleteOverlay(id, name) {
+    _delVolId = id;
+    document.getElementById('deleteMsg').textContent = `Delete "${name}"? This cannot be undone.`;
+    document.getElementById('deleteOverlay').style.display = 'flex';
+    document.getElementById('confirmDeleteBtn').onclick = () => deleteVolunteer(id, name);
+}
+function closeDeleteOverlay() {
+    document.getElementById('deleteOverlay').style.display = 'none';
+}
+function deleteVolunteer(id, name) {
+    fetch(`${API}/api/volunteers/${id}`, { method: 'DELETE' })
+        .then(r => r.json())
+        .then(res => {
+            closeDeleteOverlay();
+            if (res.status === 'success') {
+                showToast(`🗑️ "${name}" deleted.`);
+                showDirectory();
+                loadVolunteers();
+            } else {
+                showToast('Delete failed.', 'error');
+            }
+        })
+        .catch(() => { closeDeleteOverlay(); showToast('Server error.', 'error'); });
+}
+
+// ── Boot ─────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', loadVolunteers);
+</script>
+</body>
+</html>
